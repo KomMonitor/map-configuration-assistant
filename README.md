@@ -44,6 +44,15 @@ To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use th
 ng test
 ```
 
+## Simple mode options
+
+The selectable places in step 4 and indicators in step 6 are configured in
+[`src/app/simple-mode.config.ts`](./src/app/simple-mode.config.ts). Each group
+defines its `id`, display name, and icon. Place and indicator entries define
+their ID, name, image path, and accessible image text. Indicators can also
+include a description and additional metadata used when opening the map.
+Add or edit entries there to change the simple-mode selections.
+
 ## Running end-to-end tests
 
 For end-to-end (e2e) testing, run:

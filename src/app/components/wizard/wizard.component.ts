@@ -9,6 +9,7 @@ import { AccessibilityService } from '../../services/accessibility.service';
 
 // Import der Konfigurationsdaten und Typen
 import { DATA_CONFIG, TEXTS, ProfileType, STEP_INDICATOR_SIZES } from '../../app.config.data';
+import { SIMPLE_MODE_CONFIG } from '../../simple-mode.config';
 
 @Component({
   selector: 'app-wizard',
@@ -478,7 +479,7 @@ import { DATA_CONFIG, TEXTS, ProfileType, STEP_INDICATOR_SIZES } from '../../app
 
             <!-- SIMPLE MODE ACCORDION CATEGORIZED VIEW -->
             <div *ngIf="profile() === 'simple'" class="space-y-3">
-              <div *ngFor="let cat of data.simpleLandmarkCategories"
+              <div *ngFor="let cat of simpleModeConfig.placeGroups"
                    class="bg-white rounded-[2rem] border-2 border-slate-200 shadow-xl overflow-hidden">
                 
                 <!-- Category Header - Clickable Toggle -->
@@ -495,6 +496,7 @@ import { DATA_CONFIG, TEXTS, ProfileType, STEP_INDICATOR_SIZES } from '../../app
                       <span class="font-black text-lg sm:text-xl text-slate-900 block">
                         {{ cat.name }}
                       </span>
+                      <app-tts-icon [text]="cat.ttsText"></app-tts-icon>
                       <span class="text-xs font-bold text-emerald-600 uppercase tracking-wide">
                         {{ getSelectedCountInCategory(cat.id) }} {{ t().landmarks.itemsSelectedSuffix }}
                       </span>
@@ -534,30 +536,31 @@ import { DATA_CONFIG, TEXTS, ProfileType, STEP_INDICATOR_SIZES } from '../../app
                 <!-- Expandable Content -->
                 <div *ngIf="isCategoryExpanded(cat.id)" class="px-3 pb-4 animate-fade-in">
                   <div class="grid grid-cols-2 md:grid-cols-3 gap-3 mt-3">
-                    <div *ngFor="let key of cat.items" class="relative group">
-                      <button (click)="toggleLandmark(key)"
+                    <div *ngFor="let place of cat.places" class="relative group">
+                      <button (click)="toggleLandmark(place.id)"
                         class="w-full relative rounded-xl overflow-hidden border-2 text-left transition-all focus:outline-none focus:ring-4 focus:ring-emerald-500/50"
-                        [class.border-emerald-500]="config.landmarks.includes(key)"
-                        [class.border-slate-100]="!config.landmarks.includes(key)"
+                        [class.border-emerald-500]="config.landmarks.includes(place.id)"
+                        [class.border-slate-100]="!config.landmarks.includes(place.id)"
                         [ngClass]="{'aspect-square': true}">
-                        <div class="absolute inset-2 z-0 bg-contain bg-center bg-no-repeat bg-slate-50 transition-transform duration-700 group-hover:scale-110" [style.background-image]="'url(' + getLandmarkData(key).image + ')'">
+                        <div class="absolute inset-2 z-0 bg-slate-50 transition-transform duration-700 group-hover:scale-110">
+                          <img [src]="place.imagePath" [alt]="place.imageAlt" class="absolute inset-0 w-full h-full object-contain">
                           <div class="absolute inset-0 transition-colors duration-300"
-                               [ngClass]="{'bg-emerald-600/40': config.landmarks.includes(key), 'bg-black/20': !config.landmarks.includes(key)}">
+                               [ngClass]="{'bg-emerald-600/40': config.landmarks.includes(place.id), 'bg-black/20': !config.landmarks.includes(place.id)}">
                           </div>
                         </div>
                         <div class="absolute inset-0 z-10 flex flex-col items-center justify-center p-2 text-center">
                           <span class="text-white font-black text-sm leading-tight drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]">
-                            {{ t().landmarks.items[key] }}
+                            {{ place.name }}
                           </span>
                         </div>
-                        <div *ngIf="config.landmarks.includes(key)" class="absolute top-2 right-2 bg-emerald-500 text-white rounded-full p-1 shadow-lg border-2 border-white z-20 animate-scale-in">
+                        <div *ngIf="config.landmarks.includes(place.id)" class="absolute top-2 right-2 bg-emerald-500 text-white rounded-full p-1 shadow-lg border-2 border-white z-20 animate-scale-in">
                           <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
                           </svg>
                         </div>
                       </button>
                       <div class="absolute bottom-1 left-1 z-20">
-                        <app-tts-icon [text]="(getLandmarkData(key).ttsText || t().landmarks.items[key])"></app-tts-icon>
+                        <app-tts-icon [text]="place.ttsText"></app-tts-icon>
                       </div>
                     </div>
                   </div>
@@ -767,8 +770,87 @@ import { DATA_CONFIG, TEXTS, ProfileType, STEP_INDICATOR_SIZES } from '../../app
             </section>
           </div>
 
-          <!-- STEP 5: Zusammenfassung -->
-          <div *ngSwitchCase="5" class="text-center py-6">
+          <!-- STEP 5: Indikator -->
+          <fieldset *ngSwitchCase="5" class="max-w-2xl mx-auto border-0 p-0 m-0">
+            <legend class="sr-only">{{ t().indicator.title }}</legend>
+            <div class="grid gap-4 sm:grid-cols-2">
+              <button type="button" (click)="selectFirstIndicator()"
+                [attr.aria-pressed]="!!config.indicator"
+                class="p-5 rounded-2xl border-2 text-left bg-white transition-all focus:outline-none focus:ring-4 focus:ring-emerald-500/50"
+                [class.border-emerald-500]="!!config.indicator"
+                [class.border-slate-200]="!config.indicator">
+                <div class="flex items-center gap-3 mb-3">
+                  <div class="flex items-end gap-1 h-10 p-2 rounded-lg bg-emerald-50" aria-hidden="true">
+                    <span class="w-2 h-3 rounded-sm bg-emerald-300"></span>
+                    <span class="w-2 h-5 rounded-sm bg-emerald-500"></span>
+                    <span class="w-2 h-7 rounded-sm bg-emerald-700"></span>
+                  </div>
+                  <span class="font-bold text-lg text-slate-900">{{ t().indicator.population.name }}</span>
+                </div>
+                <p class="text-sm text-slate-600">{{ t().indicator.population.description }}</p>
+                <app-tts-icon [text]="t().indicator.population.name + '. ' + t().indicator.population.description"></app-tts-icon>
+              </button>
+              <button type="button" (click)="selectIndicator('')"
+                [attr.aria-pressed]="config.indicator === ''"
+                class="p-5 rounded-2xl border-2 text-left bg-white transition-all focus:outline-none focus:ring-4 focus:ring-emerald-500/50"
+                [class.border-emerald-500]="config.indicator === ''"
+                [class.border-slate-200]="config.indicator !== ''">
+                <div class="flex items-center gap-3 mb-3">
+                  <div class="w-10 h-10 rounded-lg bg-slate-100 flex items-center justify-center text-slate-500" aria-hidden="true">
+                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 12h12" />
+                    </svg>
+                  </div>
+                  <span class="font-bold text-lg text-slate-900">{{ t().indicator.none.name }}</span>
+                </div>
+                <p class="text-sm text-slate-600">{{ t().indicator.none.description }}</p>
+                <app-tts-icon [text]="t().indicator.none.name + '. ' + t().indicator.none.description"></app-tts-icon>
+              </button>
+            </div>
+            <section *ngIf="config.indicator" class="mt-8 space-y-5" aria-label="Indikatorauswahl">
+              <div *ngFor="let category of simpleModeConfig.indicatorGroups" class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                <button type="button" (click)="toggleIndicatorGroupExpansion(category.id)"
+                  class="w-full p-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50 transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-emerald-500"
+                  [attr.aria-expanded]="isIndicatorGroupExpanded(category.id)"
+                  [attr.aria-controls]="'indicator-category-' + category.id">
+                  <span class="flex items-center gap-3">
+                    <span class="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-emerald-600 shadow-md border border-emerald-100 shrink-0">
+                      <svg *ngIf="category.icon" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" [attr.d]="category.icon" />
+                      </svg>
+                    </span>
+                    <span class="font-black text-lg sm:text-xl text-slate-900">{{ category.name }}</span>
+                  </span>
+                  <svg class="h-6 w-6 text-slate-500 transition-transform duration-200 shrink-0"
+                    [class.rotate-180]="isIndicatorGroupExpanded(category.id)"
+                    fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+                <div *ngIf="isIndicatorGroupExpanded(category.id)" [id]="'indicator-category-' + category.id"
+                  class="px-3 pb-4 animate-fade-in">
+                  <div class="grid gap-3 sm:grid-cols-2 mt-3">
+                    <button *ngFor="let indicator of category.indicators" type="button"
+                      (click)="selectIndicator(indicator.id)"
+                      [attr.aria-pressed]="config.indicator === indicator.id"
+                      class="p-3 rounded-xl border-2 text-left transition-all focus:outline-none focus:ring-4 focus:ring-emerald-500/50"
+                      [class.border-emerald-500]="config.indicator === indicator.id"
+                      [class.bg-emerald-50]="config.indicator === indicator.id"
+                      [class.border-slate-200]="config.indicator !== indicator.id"
+                      [class.bg-white]="config.indicator !== indicator.id">
+                      <img [src]="indicator.imagePath" [alt]="indicator.imageAlt" class="w-full h-28 object-cover rounded-lg mb-3">
+                      <span class="font-bold text-slate-900 block">{{ indicator.name }}</span>
+                      <span *ngIf="indicator.description" class="text-sm text-slate-600 block mt-1">{{ indicator.description }}</span>
+                      <app-tts-icon [text]="indicator.name + (indicator.description ? '. ' + indicator.description : '')"></app-tts-icon>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </fieldset>
+
+          <!-- STEP 6: Zusammenfassung -->
+          <div *ngSwitchCase="6" class="text-center py-6">
             <!-- hide jumping hook -->
             <!-- <div class="w-24 h-24 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-6 text-emerald-600 animate-bounce" aria-hidden="true">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
@@ -874,6 +956,7 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
   profile = signal<ProfileType>('simple');
   t = computed(() => TEXTS[this.profile()]);
   data = DATA_CONFIG;
+  simpleModeConfig = SIMPLE_MODE_CONFIG;
 
   // Computed availability for area tabs (browser capability + config)
   get locationTabEnabled(): boolean {
@@ -905,6 +988,7 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // Accordion state for landmark categories (mobile optimization)
   categoryExpanded = signal<Set<string>>(new Set());
+  indicatorGroupExpanded = signal<Set<string>>(new Set());
 
   // Swipe gesture support for mobile navigation
   // Step transition state for animated navigation
@@ -931,6 +1015,7 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
     area: string;
     viewMode: string;
     landmarks: string[];
+    indicator: string;
     symbolStyle: string;
     speechOutput: boolean;
     lat: number;
@@ -940,13 +1025,14 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
     area: DATA_CONFIG.simplePlaces && DATA_CONFIG.simplePlaces[0] ? DATA_CONFIG.simplePlaces[0].name : '', // Start with first simple place
     viewMode: 'twodimensional',
     landmarks: [] as string[],
+    indicator: '',
     symbolStyle: 'symbols_labels', 
     speechOutput: false,
     lat: DATA_CONFIG.simplePlaces && DATA_CONFIG.simplePlaces[0] ? DATA_CONFIG.simplePlaces[0].lat : Number.NaN,
     lon: DATA_CONFIG.simplePlaces && DATA_CONFIG.simplePlaces[0] ? DATA_CONFIG.simplePlaces[0].lon : Number.NaN,
   };
 
-  steps = new Array(6);
+  steps = new Array(7);
   expertSelectedLevel = 'bezirke';
   viewModeKeys = ['twodimensional', 'twoandhalfdimensional', 'threedimensional'] as const;
 
@@ -1408,23 +1494,23 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
   // --- LANDMARK CATEGORY LOGIC ---
 
   toggleLandmarkCategory(categoryId: string) {
-    const category = this.data.simpleLandmarkCategories.find(c => c.id === categoryId);
+    const category = this.simpleModeConfig.placeGroups.find(c => c.id === categoryId);
     if (!category) return;
 
     const allSelected = this.isCategoryFullySelected(categoryId);
     
     if (allSelected) {
       // Deselect all in this category
-      category.items.forEach(id => {
-        const idx = this.config.landmarks.indexOf(id);
+      category.places.forEach(place => {
+        const idx = this.config.landmarks.indexOf(place.id);
         if (idx > -1) this.config.landmarks.splice(idx, 1);
       });
       this.ttsService.speak(this.t().landmarks.categoryDeselectFeedback + " " + category.name);
     } else {
       // Select all in this category (only those not already selected)
-      category.items.forEach(id => {
-        if (!this.config.landmarks.includes(id)) {
-          this.config.landmarks.push(id);
+      category.places.forEach(place => {
+        if (!this.config.landmarks.includes(place.id)) {
+          this.config.landmarks.push(place.id);
         }
       });
       this.ttsService.speak(this.t().landmarks.categorySelectFeedback + " " + category.name);
@@ -1432,21 +1518,27 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   getSelectedCountInCategory(categoryId: string): number {
-    const category = this.data.simpleLandmarkCategories.find(c => c.id === categoryId);
+    const category = this.simpleModeConfig.placeGroups.find(c => c.id === categoryId);
     if (!category) return 0;
-    return category.items.filter(id => this.config.landmarks.includes(id)).length;
+    return category.places.filter(place => this.config.landmarks.includes(place.id)).length;
   }
 
   isCategoryFullySelected(categoryId: string): boolean {
-    const category = this.data.simpleLandmarkCategories.find(c => c.id === categoryId);
+    const category = this.simpleModeConfig.placeGroups.find(c => c.id === categoryId);
     if (!category) return false;
-    return category.items.every(id => this.config.landmarks.includes(id));
+    return category.places.every(place => this.config.landmarks.includes(place.id));
   }
 
   toggleLandmark(id: string) {
     const index = this.config.landmarks.indexOf(id);
     let name = this.t().landmarks.items[id] || id;
     let description = '';
+
+    if (this.profile() === 'simple') {
+      const place = this.simpleModeConfig.placeGroups.flatMap(group => group.places).find(item => item.id === id);
+      name = place?.name || name;
+      description = place?.ttsText || '';
+    }
 
     // In expert mode, the id might be from catalog resources
     if (this.profile() === 'expert' && !this.t().landmarks.items[id]) {
@@ -1492,6 +1584,29 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
     }
     this.config.symbolStyle = style;
     this.speakSelectionChange(opt.name, true, opt.description);
+  }
+
+  selectIndicator(indicator: string) {
+    this.config.indicator = indicator;
+    if (!indicator) {
+      this.speakSelectionChange(this.t().indicator.none.name, true, this.t().indicator.none.description);
+      return;
+    }
+
+    const selected = this.simpleModeConfig.indicatorGroups
+      .flatMap(group => group.indicators)
+      .find(option => option.id === indicator);
+    if (selected) {
+      this.speakSelectionChange(selected.name, true, selected.description);
+    }
+  }
+
+  selectFirstIndicator() {
+    const firstIndicator = this.simpleModeConfig.indicatorGroups
+      .flatMap(group => group.indicators)[0];
+    if (firstIndicator) {
+      this.selectIndicator(firstIndicator.id);
+    }
   }
 
   toggleProfile() {
@@ -1569,6 +1684,9 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
   openExternalApp() {
     const base = this.data.externalAppUrl;
     const params = new URLSearchParams();
+    const selectedIndicator = this.simpleModeConfig.indicatorGroups
+      .flatMap(group => group.indicators)
+      .find(indicator => indicator.id === this.config.indicator);
 
     // Location preference: if geolocation is present, include lat/lon + zoom
     if (this.detectedLocation?.coords) {
@@ -1579,6 +1697,7 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // Fallback: include textual area/spu
     if (this.config.area) {
+      params.set('share', 'true');
       params.set('lat', String(this.config.lat));
       params.set('lon', String(this.config.lon));
       params.set('zoom', '18');
@@ -1596,9 +1715,9 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
     params.set('symbolStyle', this.config.symbolStyle);
     params.set('speechOutput', this.config.speechOutput ? 'true' : 'false');
 
-    params.set( 'application', 'dikomall' );
-    params.set( 'ind', 'dikomall' );
-    params.set( 'hideIndicator', 'true' );
+    params.set('application', String(selectedIndicator?.metadata?.['application'] || 'dikomall'));
+    params.set('ind', this.config.indicator || 'dikomall');
+    params.set('hideIndicator', this.config.indicator ? 'false' : 'true');
 
     const url = `${base}?${params.toString()}`;
     window.open(url, '_blank');
@@ -1630,6 +1749,20 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
 
   isCategoryExpanded(categoryId: string): boolean {
     return this.categoryExpanded().has(categoryId);
+  }
+
+  toggleIndicatorGroupExpansion(categoryId: string) {
+    const expanded = new Set(this.indicatorGroupExpanded());
+    if (expanded.has(categoryId)) {
+      expanded.delete(categoryId);
+    } else {
+      expanded.add(categoryId);
+    }
+    this.indicatorGroupExpanded.set(expanded);
+  }
+
+  isIndicatorGroupExpanded(categoryId: string): boolean {
+    return this.indicatorGroupExpanded().has(categoryId);
   }
 
   // --- MOBILE OPTIMIZATION: Swipe gesture navigation with visual feedback ---

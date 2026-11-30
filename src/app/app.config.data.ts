@@ -94,6 +94,11 @@ export interface TranslationResource {
     options: Record<string, { name: string; description: string, disabled?: boolean; disabledText?: string }>;
     photoWarning: string;
   };
+  indicator: {
+    title: string;
+    population: { name: string; description: string };
+    none: { name: string; description: string };
+  };
   audio: {
     title: string;
     btnTitle: string;
@@ -135,6 +140,7 @@ export const DATA_CONFIG = {
     { icon: 'M12 2L2 7l10 5 10-5-10-5z', shortLabel: 'Ansicht' },
     { icon: 'M15 12a3 3 0 11-6 0 3 3 0 016 0z', shortLabel: 'Orte' },
     { icon: 'M12 22l-6-9.5c0-3.5 2.5-6.5 6-6.5s6 3 6 6.5L12 22z', shortLabel: 'Optik' },
+    { icon: 'M3 3v18h18M7 14l4-4 4 4 6-7', shortLabel: 'Daten' },
     { icon: 'M5 13l4 4L19 7', shortLabel: 'Fertig' }
   ] as StepIndicatorConfig[],
 
@@ -406,36 +412,6 @@ export const DATA_CONFIG = {
     }
   ],
 
-  simpleLandmarkCategories: [
-    {
-      id: 'cat_shopping',
-      name: 'Einkaufen',
-      icon: 'M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z',
-      items: ['apotheke', 'bakery', 'supermarkt', 'rewe', 'aldinord', 'penny', 'edeka'],
-      ttsText: 'Dinge zum Einkaufen'
-    },
-    {
-      id: 'cat_leisure',
-      name: 'Freizeit',
-      icon: 'M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
-      items: ['kino', 'restaurant', 'cafe', 'eis','bar'],
-      ttsText: 'Dinge für die Freizeit'
-    },
-    {
-      id: 'cat_traffic',
-      name: 'Verkehr',
-      icon: 'M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4',
-      items: ['haltestelle', 'bahn', 'tankstelle'],
-      ttsText: 'Dinge für den Verkehr'
-    },
-    {
-      id: 'cat_culture',
-      name: 'Öffentliche Orte',
-      icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6',
-      items: ['krankenhaus', 'polizeistation', 'schule'],
-      ttsText: 'öffentliche Orte wie Schulen, Krankenhäuser und Polizeiwachen'
-    }
-  ]
 };
 
 export const TEXTS: Record<ProfileType, TranslationResource> = {
@@ -477,6 +453,7 @@ export const TEXTS: Record<ProfileType, TranslationResource> = {
       { title: 'Möchtest du Gebäude in der Karte anzeigen?', description: 'Wenn ja, werden Gebäude in der Karte angezeigt.' },
       { title: 'Wonach suchst du in der Karte?', description: 'Wähle aus, nach welchen Orten du suchst.' },
       { title: 'Wie sollen besondere Orte aussehen?', description: 'Wähle aus, wie besondere Orte in der Karte dargestellt werden sollen.' },
+      { title: 'Welche Daten möchtest du auf der Karte sehen?', description: 'Du kannst dir zum Beispiel anzeigen lassen, wie viele Menschen in den Stadtteilen wohnen.' },
       { title: 'Super! Deine Karte ist bereit!', description: 'Das hast du toll gemacht. Hier kannst du deine Karte aufrufen.' },
     ],
     mapStyles: {
@@ -538,6 +515,11 @@ export const TEXTS: Record<ProfileType, TranslationResource> = {
       },
       photoWarning: 'Achtung: Nicht überall gibt es Fotos.',
     },
+    indicator: {
+      title: 'Möchtest du zusätzliche Daten sehen?',
+      population: { name: 'Daten anzeigen', description: 'Die Bereiche in der Karte werden je nach Wert unterschiedlich eingefärbt.' },
+      none: { name: 'Keine zusätzlichen Daten', description: 'Deine Karte bleibt wie bisher.' },
+    },
     audio: {
       title: 'Hilfe',
       btnTitle: 'Vorlesen',
@@ -594,6 +576,7 @@ export const TEXTS: Record<ProfileType, TranslationResource> = {
       { title: 'Perspektive', description: 'Bestimmen Sie den Detaillierungsgrad.' },
       { title: 'POI-Layer', description: 'Wählen Sie thematische Layer.' },
       { title: 'Visualisierung', description: 'Konfigurieren Sie die Darstellung.' },
+      { title: 'Indikator', description: 'Wählen Sie, ob Einwohnerzahlen auf der Karte angezeigt werden sollen.' },
       { title: 'Zusammenfassung', description: 'Prüfung der Konfiguration.' },
     ],
     mapStyles: {
@@ -654,6 +637,11 @@ export const TEXTS: Record<ProfileType, TranslationResource> = {
         photos: { name: 'Fotorealistisch', description: 'Objektfotos (falls vorhanden).', disabled: true, disabledText: 'Das geht leider gerade nicht.' },
       },
       photoWarning: 'Fallback auf Symbole bei fehlenden Bilddaten.',
+    },
+    indicator: {
+      title: 'Indikator auswählen',
+      population: { name: 'Einwohnerzahl', description: 'Stellen Sie die Einwohnerzahl je Stadtteil auf der Karte dar.' },
+      none: { name: 'Kein Indikator', description: 'Es werden keine zusätzlichen Fachdaten angezeigt.' },
     },
     audio: {
       title: 'Barrierefreiheit',
