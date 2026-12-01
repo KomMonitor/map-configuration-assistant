@@ -522,7 +522,16 @@ const PUBLIC_TOPICS_URL =
                   class="w-full p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between sm:gap-3 hover:bg-slate-50 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500">
                   <div class="flex items-center gap-3">
                     <div class="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-emerald-600 shadow-md border border-emerald-100 shrink-0">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" [attr.d]="cat.icon" /></svg>
+                      @if (cat.iconPath) {
+                        <span
+                          class="category-icon-mask"
+                          [style.--icon-url]="'url(' + cat.iconPath + ')'"
+                          aria-hidden="true">
+                        </span>
+                      }
+                      @else {
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" [attr.d]="cat.icon" /></svg>
+                      }
                     </div>
                     <div class="text-left">
                       <span class="font-black text-lg sm:text-xl text-slate-900 block">
@@ -880,7 +889,7 @@ const PUBLIC_TOPICS_URL =
                 <app-tts-icon [text]="t().indicator.none.name + '. ' + t().indicator.none.description"></app-tts-icon>
               </button>
             </div>
-            <section *ngIf="config.indicator" class="mt-8 space-y-5" aria-label="Indikatorauswahl">
+            <section *ngIf="profile() === 'simple' && config.indicator" class="mt-8 space-y-5" aria-label="Indikatorauswahl">
               <div *ngFor="let category of simpleModeConfig.indicatorGroups" class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
                 <button type="button" (click)="toggleIndicatorGroupExpansion(category.id)"
                   class="w-full p-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50 transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-emerald-500"
@@ -888,9 +897,18 @@ const PUBLIC_TOPICS_URL =
                   [attr.aria-controls]="'indicator-category-' + category.id">
                   <span class="flex items-center gap-3">
                     <span class="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-emerald-600 shadow-md border border-emerald-100 shrink-0">
-                      <svg *ngIf="category.icon" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" [attr.d]="category.icon" />
-                      </svg>
+                      @if (category.iconPath) {
+                        <span
+                          class="category-icon-mask"
+                          [style.--icon-url]="'url(' + category.iconPath + ')'"
+                          aria-hidden="true">
+                        </span>
+                      }
+                      @else if (category.icon) {
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" [attr.d]="category.icon" />
+                        </svg>
+                      }
                     </span>
                     <span class="font-black text-lg sm:text-xl text-slate-900">{{ category.name }}</span>
                   </span>

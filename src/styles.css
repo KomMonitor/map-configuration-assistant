@@ -284,6 +284,15 @@ body.default-font    { --font-family-body: Arial, Helvetica, sans-serif; }
   animation: pulse 2s ease-in-out infinite;
 }
 
+.category-icon-mask {
+  display: block;
+  width: 1.25rem;
+  height: 1.25rem;
+  background-color: currentColor;
+  -webkit-mask: var(--icon-url) center / contain no-repeat;
+  mask: var(--icon-url) center / contain no-repeat;
+}
+
 /* -----------------------------------------------------------------
    Global Animation Classes (used by wizard, map-preview, tts-consent)
 ----------------------------------------------------------------- */

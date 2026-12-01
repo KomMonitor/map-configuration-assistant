@@ -9,7 +9,8 @@ export interface SimpleModePlace {
 export interface SimpleModePlaceGroup {
   id: string;
   name: string;
-  icon: string;
+  icon?: string;
+  iconPath?: string;
   ttsText: string;
   places: SimpleModePlace[];
 }
@@ -26,7 +27,8 @@ export interface SimpleModeIndicator {
 export interface SimpleModeIndicatorGroup {
   id: string;
   name: string;
-  icon: string;
+  icon?: string;
+  iconPath?: string;
   indicators: SimpleModeIndicator[];
 }
 
@@ -43,13 +45,6 @@ export const SIMPLE_MODE_CONFIG: SimpleModeConfig = {
       icon: 'M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z',
       ttsText: 'Dinge zum Einkaufen',
       places: [
-        { id: 'apotheke', name: 'Apotheke', imagePath: 'assets/metacom/apotheke.jpg', imageAlt: 'Apotheke', ttsText: 'Apotheke' },
-        { id: 'bakery', name: 'Bäckerei', imagePath: 'assets/metacom/baeckerei.png', imageAlt: 'Bäckerei', ttsText: 'Bäckerei' },
-        { id: 'supermarkt', name: 'Supermarkt', imagePath: 'assets/metacom/markt.png', imageAlt: 'Supermarkt', ttsText: 'Supermarkt' },
-        { id: 'rewe', name: 'Rewe', imagePath: 'assets/logographeme/Rewe_Logo.png', imageAlt: 'Rewe-Logo', ttsText: 'Rewe Supermarkt' },
-        { id: 'aldinord', name: 'ALDI Nord', imagePath: 'assets/logographeme/ALDI_Nord_Logo_2015.png', imageAlt: 'ALDI-Nord-Logo', ttsText: 'ALDI Nord Supermarkt' },
-        { id: 'penny', name: 'Penny', imagePath: 'assets/logographeme/Penny-Logo.svg.png', imageAlt: 'Penny-Logo', ttsText: 'Penny Supermarkt' },
-        { id: 'edeka', name: 'Edeka', imagePath: 'assets/logographeme/Logo_Edeka.svg.png', imageAlt: 'Edeka-Logo', ttsText: 'Edeka Supermarkt' },
       ],
     },
     {
@@ -58,11 +53,6 @@ export const SIMPLE_MODE_CONFIG: SimpleModeConfig = {
       icon: 'M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
       ttsText: 'Dinge für die Freizeit',
       places: [
-        { id: 'kino', name: 'Kino', imagePath: 'assets/metacom/kino.jpeg', imageAlt: 'Kino', ttsText: 'Kino' },
-        { id: 'restaurant', name: 'Restaurant', imagePath: 'assets/metacom/restaurant2orange.jpeg', imageAlt: 'Restaurant', ttsText: 'Restaurant oder Gaststätte' },
-        { id: 'cafe', name: 'Café', imagePath: 'assets/metacom/cafe.png', imageAlt: 'Café', ttsText: 'Café' },
-        { id: 'eis', name: 'Eis', imagePath: 'assets/metacom/eiscafe.png', imageAlt: 'Eisdiele', ttsText: 'Eisdiele' },
-        { id: 'bar', name: 'Bar', imagePath: 'assets/metacom/kneipe3.jpeg', imageAlt: 'Bar', ttsText: 'Bar oder Kneipe' },
       ],
     },
     {
@@ -71,9 +61,6 @@ export const SIMPLE_MODE_CONFIG: SimpleModeConfig = {
       icon: 'M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4',
       ttsText: 'Dinge für den Verkehr',
       places: [
-        { id: 'haltestelle', name: 'Bus & Bahn', imagePath: 'assets/metacom/haltestelle.jpeg', imageAlt: 'Haltestelle', ttsText: 'Haltestelle für Bus und Bahn' },
-        { id: 'bahn', name: 'U-Bahn', imagePath: 'assets/metacom/bahnhof.jpeg', imageAlt: 'U-Bahn-Station', ttsText: 'U-Bahn' },
-        { id: 'tankstelle', name: 'Tankstelle', imagePath: 'assets/metacom/tankstelle.jpeg', imageAlt: 'Tankstelle', ttsText: 'Tankstelle' },
       ],
     },
     {
@@ -82,9 +69,35 @@ export const SIMPLE_MODE_CONFIG: SimpleModeConfig = {
       icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6',
       ttsText: 'öffentliche Orte wie Schulen, Krankenhäuser und Polizeiwachen',
       places: [
-        { id: 'krankenhaus', name: 'Krankenhaus', imagePath: 'assets/metacom/krankenhaus.jpeg', imageAlt: 'Krankenhaus', ttsText: 'Krankenhaus' },
-        { id: 'polizeistation', name: 'Polizeistation', imagePath: 'assets/metacom/polizeiwache.jpeg', imageAlt: 'Polizeiwache', ttsText: 'Polizeiwachen' },
-        { id: 'schule', name: 'Schule', imagePath: 'assets/metacom/schule_inklusion2.jpeg', imageAlt: 'Schule', ttsText: 'Schule' },
+      ],
+    },
+    {
+      id: 'cat_care_homes',
+      name: 'Betreutes Wohnen und Pflegeeinrichtungen',
+      iconPath: 'assets/hand-holding-hand-solid-full.svg',
+      ttsText: 'Wohnungen und Einrichtungen für Menschen mit Unterstützungsbedarf',
+      places: [
+        { id: 'fe10d67e-bc74-4e21-8709-808f49846a7d,c6dc3904-a0ad-41c4-8584-2ccb97ffa418', name: 'Pflege-WGs', imagePath: 'assets/metacom/cafe.png', imageAlt: 'Pfege-WG', ttsText: 'Pfege-WG' },
+        { id: '08a93c0d-4809-4382-a690-c07d2ca74e93', name: 'Service-Wohnen', imagePath: 'assets/metacom/cafe.png', imageAlt: 'Service-Wohnen', ttsText: 'Service-Wohnen' },
+        { id: '66cb35db-fb84-4a02-97ed-d23f2bc35161', name: 'Pflegeeinrichtungen', imagePath: 'assets/metacom/cafe.png', imageAlt: 'Pflegeeinrichtungen', ttsText: 'Pflegeeinrichtungen' },
+      ],
+    },
+    {
+      id: 'cat_young',
+      name: 'Orte für junge Menschen',
+      iconPath: 'assets/child-solid-full.svg',
+      ttsText: 'Orte mit Angeboten für jüngere Menschen',
+      places: [
+        { id: '215bbe29-31d2-4ef3-b46f-c1ce701a4fde', name: 'Jugendhäuser und Beratungsstellen', imagePath: 'assets/metacom/cafe.png', imageAlt: 'Jugendhilfe', ttsText: 'Jugendhilfe' },
+      ],
+    },
+    {
+      id: 'cat_old',
+      name: 'Orte für ältere Menschen',
+      iconPath: 'assets/person-cane-solid-full.svg',
+      ttsText: 'Orte mit Angeboten für ältere Menschen',
+      places: [
+        { id: '2bf549bd-628f-4e67-bed7-de39d22d4bde', name: 'Zentren 60plus', imagePath: 'assets/metacom/cafe.png', imageAlt: 'Zentren 60plus', ttsText: 'Zentren 60plus' },
       ],
     },
   ],
@@ -107,7 +120,7 @@ export const SIMPLE_MODE_CONFIG: SimpleModeConfig = {
     {
       id: 'population',
       name: 'Menschen',
-      icon: 'M3 3v18h18M7 14l4-4 4 4 6-7M17 7h4v4',
+      iconPath: 'assets/users-solid-full.svg',
       indicators: [
         {
           id: 'f3a69877-8362-4403-b87e-ae75066241c1',
