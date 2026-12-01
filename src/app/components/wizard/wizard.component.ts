@@ -509,8 +509,8 @@ const PUBLIC_TOPICS_URL =
                <app-tts-icon [text]="t().georesources.subTabCatalog"></app-tts-icon>
             </div>
 
-            <!-- SIMPLE MODE ACCORDION CATEGORIZED VIEW -->
-            <div *ngIf="profile() === 'simple'" class="space-y-3">
+            <!-- CATEGORIZED GEORESOURCE SELECTION -->
+            <div *ngIf="profile() === 'simple' || (profile() === 'expert' && expertLandmarkTab === 'visual')" class="space-y-3">
               <div *ngFor="let cat of simpleModeConfig.placeGroups"
                    class="bg-white rounded-[2rem] border-2 border-slate-200 shadow-xl overflow-hidden">
                 
@@ -605,21 +605,6 @@ const PUBLIC_TOPICS_URL =
                       </div>
                     </div>
                   </div>
-                </div>
-              </div>
-            </div>
-                      <!-- EXPERT MODE VISUAL TAB (Original style) -->
-            <div *ngIf="profile() === 'expert' && expertLandmarkTab === 'visual'" class="grid grid-cols-2 md:grid-cols-3 gap-3">
-              <div *ngFor="let key of landmarkKeys" class="relative group">
-                <button (click)="toggleLandmark(key)" class="w-full relative h-60 rounded-xl overflow-hidden border-2 text-left transition-all focus:outline-none focus:ring-4 focus:ring-emerald-500/50" [class.border-emerald-500]="config.georesources.includes(key)" [class.border-slate-200]="!config.georesources.includes(key)">
-                  <div class="absolute inset-0 z-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105" [style.background-image]="'url(' + data.georesources[key].image + ')'"><div class="absolute inset-0 bg-black/40 group-hover:bg-black/30 transition-colors" [ngClass]="{'bg-emerald-900/60': config.georesources.includes(key), 'bg-black/40': !config.georesources.includes(key)}"></div></div>
-                  <div class="absolute inset-0 z-10 flex flex-col items-center justify-center p-2 text-center">
-                    <span class="text-white font-bold text-sm md:text-base leading-tight drop-shadow-md">{{ t().georesources.items[key] }}</span>
-                  </div>
-                  <div *ngIf="config.georesources.includes(key)" class="absolute top-2 right-2 bg-emerald-500 rounded-full p-1 z-20 shadow-md animate-scale-in"><svg class="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" /></svg></div>
-                </button>
-                <div class="absolute top-2 left-2 z-20 bg-white/80 rounded-full">
-                  <app-tts-icon [text]="(data.georesources[key].ttsText || t().georesources.items[key])"></app-tts-icon>
                 </div>
               </div>
             </div>
