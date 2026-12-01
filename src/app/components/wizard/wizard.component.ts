@@ -11,6 +11,38 @@ import { AccessibilityService } from '../../services/accessibility.service';
 import { DATA_CONFIG, TEXTS, ProfileType, STEP_INDICATOR_SIZES } from '../../app.config.data';
 import { SIMPLE_MODE_CONFIG } from '../../simple-mode.config';
 
+interface ExpertCatalogEntry {
+  id: string;
+  name: string;
+  description: string;
+  topicReference: string | null;
+}
+
+interface ExpertIndicator extends ExpertCatalogEntry {
+  metadata?: Record<string, string | number | boolean>;
+}
+
+type ExpertGeoresource = ExpertCatalogEntry;
+
+interface ExpertTopicDefinition {
+  id: string;
+  name: string;
+  description: string;
+  subTopics: ExpertTopicDefinition[];
+}
+
+interface ExpertTopic<TEntry extends ExpertCatalogEntry> extends ExpertTopicDefinition {
+  items: TEntry[];
+  subTopics: ExpertTopic<TEntry>[];
+}
+
+const PUBLIC_INDICATORS_URL =
+  'https://demo.kommonitor.de.52north.org/data-management-v6/management/public/indicators';
+const PUBLIC_GEORESOURCES_URL =
+  'https://demo.kommonitor.de.52north.org/data-management-v6/management/public/georesources';
+const PUBLIC_TOPICS_URL =
+  'https://demo.kommonitor.de.52north.org/data-management-v6/management/public/topics';
+
 @Component({
   selector: 'app-wizard',
   standalone: true,
@@ -458,23 +490,23 @@ import { SIMPLE_MODE_CONFIG } from '../../simple-mode.config';
                </div>
                <div>
                  <p class="text-blue-900 font-bold leading-tight">
-                    {{ t().landmarks.instruction }}
-                    <app-tts-icon [text]="t().landmarks.instruction"></app-tts-icon>
+                    {{ t().georesources.instruction }}
+                    <app-tts-icon [text]="t().georesources.instruction"></app-tts-icon>
                  </p>
                </div>
             </div>
 
             <h3 class="text-sm font-bold text-slate-500 uppercase tracking-wider text-center mb-4">
-              {{ profile() === 'simple' ? t().landmarks.title : t().landmarks.expertTitle }}
-              <app-tts-icon [text]="profile() === 'simple' ? t().landmarks.title : t().landmarks.expertTitle || ''"></app-tts-icon>
+              {{ profile() === 'simple' ? t().georesources.title : t().georesources.expertTitle }}
+              <app-tts-icon [text]="profile() === 'simple' ? t().georesources.title : t().georesources.expertTitle || ''"></app-tts-icon>
             </h3>
 
             <div *ngIf="profile() === 'expert'" class="flex items-center space-x-2 border-b border-slate-200 mb-4">
-               <button (click)="expertLandmarkTab = 'visual'" class="pb-2 px-1 text-sm font-medium transition-colors border-b-2" [class.border-emerald-500]="expertLandmarkTab === 'visual'" [class.text-emerald-700]="expertLandmarkTab === 'visual'" [class.border-transparent]="expertLandmarkTab !== 'visual'" [class.text-slate-500]="expertLandmarkTab !== 'visual'">{{ t().landmarks.subTabVisual }}</button>
-               <app-tts-icon [text]="t().landmarks.subTabVisual"></app-tts-icon>
+               <button (click)="expertLandmarkTab = 'visual'" class="pb-2 px-1 text-sm font-medium transition-colors border-b-2" [class.border-emerald-500]="expertLandmarkTab === 'visual'" [class.text-emerald-700]="expertLandmarkTab === 'visual'" [class.border-transparent]="expertLandmarkTab !== 'visual'" [class.text-slate-500]="expertLandmarkTab !== 'visual'">{{ t().georesources.subTabVisual }}</button>
+               <app-tts-icon [text]="t().georesources.subTabVisual"></app-tts-icon>
                
-               <button (click)="expertLandmarkTab = 'catalog'" class="pb-2 px-1 text-sm font-medium transition-colors border-b-2" [class.border-emerald-500]="expertLandmarkTab === 'catalog'" [class.text-emerald-700]="expertLandmarkTab === 'catalog'" [class.border-transparent]="expertLandmarkTab !== 'catalog'" [class.text-slate-500]="expertLandmarkTab !== 'catalog'">{{ t().landmarks.subTabCatalog }}</button>
-               <app-tts-icon [text]="t().landmarks.subTabCatalog"></app-tts-icon>
+               <button (click)="expertLandmarkTab = 'catalog'" class="pb-2 px-1 text-sm font-medium transition-colors border-b-2" [class.border-emerald-500]="expertLandmarkTab === 'catalog'" [class.text-emerald-700]="expertLandmarkTab === 'catalog'" [class.border-transparent]="expertLandmarkTab !== 'catalog'" [class.text-slate-500]="expertLandmarkTab !== 'catalog'">{{ t().georesources.subTabCatalog }}</button>
+               <app-tts-icon [text]="t().georesources.subTabCatalog"></app-tts-icon>
             </div>
 
             <!-- SIMPLE MODE ACCORDION CATEGORIZED VIEW -->
@@ -498,7 +530,7 @@ import { SIMPLE_MODE_CONFIG } from '../../simple-mode.config';
                       </span>
                       <app-tts-icon [text]="cat.ttsText"></app-tts-icon>
                       <span class="text-xs font-bold text-emerald-600 uppercase tracking-wide">
-                        {{ getSelectedCountInCategory(cat.id) }} {{ t().landmarks.itemsSelectedSuffix }}
+                        {{ getSelectedCountInCategory(cat.id) }} {{ t().georesources.itemsSelectedSuffix }}
                       </span>
                     </div>
                   </div>
@@ -511,18 +543,18 @@ import { SIMPLE_MODE_CONFIG } from '../../simple-mode.config';
                       [checked]="isCategoryFullySelected(cat.id)"
                       type="checkbox"
                       class="sm:hidden w-5 h-5 text-emerald-600 border-slate-300 rounded focus:ring-emerald-500"
-                      [attr.aria-label]="isCategoryFullySelected(cat.id) ? t().landmarks.deselectAll : t().landmarks.selectAll" />
+                      [attr.aria-label]="isCategoryFullySelected(cat.id) ? t().georesources.deselectAll : t().georesources.selectAll" />
                     <!-- sm+ only: select/deselect all button -->
                     <button (click)="toggleLandmarkCategory(cat.id); $event.stopPropagation()"
                       class="hidden sm:inline-block px-3 py-1.5 rounded-xl text-xs font-bold transition-all shadow-md active:scale-95 border-2"
-                      [attr.aria-label]="isCategoryFullySelected(cat.id) ? t().landmarks.deselectAll : t().landmarks.selectAll"
+                      [attr.aria-label]="isCategoryFullySelected(cat.id) ? t().georesources.deselectAll : t().georesources.selectAll"
                       [class.bg-emerald-600]="isCategoryFullySelected(cat.id)"
                       [class.text-white]="isCategoryFullySelected(cat.id)"
                       [class.border-emerald-700]="isCategoryFullySelected(cat.id)"
                       [class.bg-white]="!isCategoryFullySelected(cat.id)"
                       [class.text-emerald-700]="!isCategoryFullySelected(cat.id)"
                       [class.border-emerald-500]="!isCategoryFullySelected(cat.id)">
-                      {{ isCategoryFullySelected(cat.id) ? t().landmarks.deselectAll : t().landmarks.selectAll }}
+                      {{ isCategoryFullySelected(cat.id) ? t().georesources.deselectAll : t().georesources.selectAll }}
                     </button>
                     <svg xmlns="http://www.w3.org/2000/svg"
                          class="h-6 w-6 text-slate-500 transition-transform duration-200"
@@ -539,13 +571,13 @@ import { SIMPLE_MODE_CONFIG } from '../../simple-mode.config';
                     <div *ngFor="let place of cat.places" class="relative group">
                       <button (click)="toggleLandmark(place.id)"
                         class="w-full relative rounded-xl overflow-hidden border-2 text-left transition-all focus:outline-none focus:ring-4 focus:ring-emerald-500/50"
-                        [class.border-emerald-500]="config.landmarks.includes(place.id)"
-                        [class.border-slate-100]="!config.landmarks.includes(place.id)"
+                        [class.border-emerald-500]="config.georesources.includes(place.id)"
+                        [class.border-slate-100]="!config.georesources.includes(place.id)"
                         [ngClass]="{'aspect-square': true}">
                         <div class="absolute inset-2 z-0 bg-slate-50 transition-transform duration-700 group-hover:scale-110">
                           <img [src]="place.imagePath" [alt]="place.imageAlt" class="absolute inset-0 w-full h-full object-contain">
                           <div class="absolute inset-0 transition-colors duration-300"
-                               [ngClass]="{'bg-emerald-600/40': config.landmarks.includes(place.id), 'bg-black/20': !config.landmarks.includes(place.id)}">
+                               [ngClass]="{'bg-emerald-600/40': config.georesources.includes(place.id), 'bg-black/20': !config.georesources.includes(place.id)}">
                           </div>
                         </div>
                         <div class="absolute inset-0 z-10 flex flex-col items-center justify-center p-2 text-center">
@@ -553,7 +585,7 @@ import { SIMPLE_MODE_CONFIG } from '../../simple-mode.config';
                             {{ place.name }}
                           </span>
                         </div>
-                        <div *ngIf="config.landmarks.includes(place.id)" class="absolute top-2 right-2 bg-emerald-500 text-white rounded-full p-1 shadow-lg border-2 border-white z-20 animate-scale-in">
+                        <div *ngIf="config.georesources.includes(place.id)" class="absolute top-2 right-2 bg-emerald-500 text-white rounded-full p-1 shadow-lg border-2 border-white z-20 animate-scale-in">
                           <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
                           </svg>
@@ -570,37 +602,78 @@ import { SIMPLE_MODE_CONFIG } from '../../simple-mode.config';
                       <!-- EXPERT MODE VISUAL TAB (Original style) -->
             <div *ngIf="profile() === 'expert' && expertLandmarkTab === 'visual'" class="grid grid-cols-2 md:grid-cols-3 gap-3">
               <div *ngFor="let key of landmarkKeys" class="relative group">
-                <button (click)="toggleLandmark(key)" class="w-full relative h-60 rounded-xl overflow-hidden border-2 text-left transition-all focus:outline-none focus:ring-4 focus:ring-emerald-500/50" [class.border-emerald-500]="config.landmarks.includes(key)" [class.border-slate-200]="!config.landmarks.includes(key)">
-                  <div class="absolute inset-0 z-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105" [style.background-image]="'url(' + data.landmarks[key].image + ')'"><div class="absolute inset-0 bg-black/40 group-hover:bg-black/30 transition-colors" [ngClass]="{'bg-emerald-900/60': config.landmarks.includes(key), 'bg-black/40': !config.landmarks.includes(key)}"></div></div>
+                <button (click)="toggleLandmark(key)" class="w-full relative h-60 rounded-xl overflow-hidden border-2 text-left transition-all focus:outline-none focus:ring-4 focus:ring-emerald-500/50" [class.border-emerald-500]="config.georesources.includes(key)" [class.border-slate-200]="!config.georesources.includes(key)">
+                  <div class="absolute inset-0 z-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105" [style.background-image]="'url(' + data.georesources[key].image + ')'"><div class="absolute inset-0 bg-black/40 group-hover:bg-black/30 transition-colors" [ngClass]="{'bg-emerald-900/60': config.georesources.includes(key), 'bg-black/40': !config.georesources.includes(key)}"></div></div>
                   <div class="absolute inset-0 z-10 flex flex-col items-center justify-center p-2 text-center">
-                    <span class="text-white font-bold text-sm md:text-base leading-tight drop-shadow-md">{{ t().landmarks.items[key] }}</span>
+                    <span class="text-white font-bold text-sm md:text-base leading-tight drop-shadow-md">{{ t().georesources.items[key] }}</span>
                   </div>
-                  <div *ngIf="config.landmarks.includes(key)" class="absolute top-2 right-2 bg-emerald-500 rounded-full p-1 z-20 shadow-md animate-scale-in"><svg class="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" /></svg></div>
+                  <div *ngIf="config.georesources.includes(key)" class="absolute top-2 right-2 bg-emerald-500 rounded-full p-1 z-20 shadow-md animate-scale-in"><svg class="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" /></svg></div>
                 </button>
                 <div class="absolute top-2 left-2 z-20 bg-white/80 rounded-full">
-                  <app-tts-icon [text]="(data.landmarks[key].ttsText || t().landmarks.items[key])"></app-tts-icon>
+                  <app-tts-icon [text]="(data.georesources[key].ttsText || t().georesources.items[key])"></app-tts-icon>
                 </div>
               </div>
             </div>
             <div *ngIf="profile() === 'expert' && expertLandmarkTab === 'catalog'" class="space-y-4">
-              <div *ngFor="let cat of data.expertLandmarkResources" class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
-                <div class="bg-slate-50 px-4 py-3 border-b border-slate-100 flex items-center justify-between">
-                  <h4 class="font-bold text-slate-700">
-                    {{ cat.category }}
-                    <app-tts-icon [text]="cat.category"></app-tts-icon>
-                  </h4>
-                  <span class="text-xs bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full">{{ cat.resources.length }} Layer</span>
-                </div>
-                <div class="divide-y divide-slate-100">
-                  <div *ngFor="let res of cat.resources" class="flex items-center p-4 hover:bg-slate-50 transition-colors">
-                    <label class="flex-1 flex items-center cursor-pointer">
-                      <div class="relative flex items-center"><input type="checkbox" [checked]="config.landmarks.includes(res.id)" (change)="toggleLandmark(res.id)" class="w-5 h-5 text-emerald-600 border-slate-300 rounded focus:ring-emerald-500"></div>
-                      <div class="ml-3 text-sm"><span class="block font-medium text-slate-900" [class.text-emerald-900]="config.landmarks.includes(res.id)">{{ res.name }}</span><span class="block text-slate-500 text-xs mt-0.5" *ngIf="res.description">{{ res.description }}</span></div>
-                    </label>
-                    <app-tts-icon [text]="res.name + (res.description ? '. ' + res.description : '')"></app-tts-icon>
+              <p *ngIf="isLoadingExpertGeoresources()" class="text-center text-slate-600" role="status">
+                Georessourcen und Themen werden geladen …
+              </p>
+              <div *ngIf="expertGeoresourcesError()" class="rounded-xl border border-red-200 bg-red-50 p-4 text-red-800" role="alert">
+                <p>{{ expertGeoresourcesError() }}</p>
+                <button type="button" (click)="loadExpertGeoresources()" class="mt-2 font-bold underline">
+                  Erneut versuchen
+                </button>
+              </div>
+              <p *ngIf="!isLoadingExpertGeoresources() && !expertGeoresourcesError() && expertGeoresources().length === 0"
+                class="text-center text-slate-600">
+                Es wurden keine öffentlichen Georessourcen gefunden.
+              </p>
+              <ng-template #georesourceTopicTree let-topics>
+                <div *ngFor="let topic of topics" class="rounded-xl border border-slate-200 bg-white overflow-hidden">
+                  <button type="button" (click)="toggleExpertGeoresourceTopic(topic.id)"
+                    class="w-full p-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50 transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-emerald-500"
+                    [attr.aria-expanded]="isExpertGeoresourceTopicExpanded(topic.id)"
+                    [attr.aria-controls]="'expert-georesource-topic-' + topic.id">
+                    <span>
+                      <span class="font-bold text-slate-900 block">{{ topic.name }}</span>
+                      <span *ngIf="topic.description" class="text-sm text-slate-600 block mt-1">
+                        {{ topic.description }}
+                      </span>
+                    </span>
+                    <svg class="h-5 w-5 text-slate-500 transition-transform duration-200 shrink-0"
+                      [class.rotate-180]="isExpertGeoresourceTopicExpanded(topic.id)"
+                      fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </button>
+                  <div *ngIf="isExpertGeoresourceTopicExpanded(topic.id)"
+                    [id]="'expert-georesource-topic-' + topic.id"
+                    class="border-t border-slate-100 p-3 space-y-3">
+                    <div *ngFor="let resource of topic.items"
+                      class="flex items-center p-3 rounded-lg hover:bg-slate-50 transition-colors">
+                      <label class="flex-1 flex items-center cursor-pointer">
+                        <input type="checkbox" [checked]="config.georesources.includes(resource.id)"
+                          (change)="toggleLandmark(resource.id)"
+                          class="w-5 h-5 text-emerald-600 border-slate-300 rounded focus:ring-emerald-500">
+                        <span class="ml-3 text-sm">
+                          <span class="block font-medium text-slate-900"
+                            [class.text-emerald-900]="config.georesources.includes(resource.id)">
+                            {{ resource.name }}
+                          </span>
+                          <span *ngIf="resource.description" class="block text-slate-500 text-xs mt-0.5">
+                            {{ resource.description }}
+                          </span>
+                        </span>
+                      </label>
+                      <app-tts-icon [text]="resource.name + (resource.description ? '. ' + resource.description : '')"></app-tts-icon>
+                    </div>
+                    <div *ngIf="topic.subTopics.length" class="ml-2 border-l-2 border-slate-100 pl-3">
+                      <ng-container *ngTemplateOutlet="georesourceTopicTree; context: { $implicit: topic.subTopics }"></ng-container>
+                    </div>
                   </div>
                 </div>
-              </div>
+              </ng-template>
+              <ng-container *ngTemplateOutlet="georesourceTopicTree; context: { $implicit: expertGeoresourceTopics() }"></ng-container>
             </div>
           </div>
 
@@ -636,7 +709,7 @@ import { SIMPLE_MODE_CONFIG } from '../../simple-mode.config';
                           <div class="marker-pin-inner">
                              <img [src]="getPreviewImage()" style="padding: 5px;">
                           </div>
-                          <div class="marker-label">{{ t().landmarks.items[data.previewExampleLandmarkId] }}</div>
+                          <div class="marker-label">{{ t().georesources.items[data.previewExampleLandmarkId] }}</div>
                         </div>
                       </div>
                       <div *ngIf="opt === 'photos'" class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 scale-75">
@@ -773,7 +846,7 @@ import { SIMPLE_MODE_CONFIG } from '../../simple-mode.config';
           <!-- STEP 5: Indikator -->
           <fieldset *ngSwitchCase="5" class="max-w-2xl mx-auto border-0 p-0 m-0">
             <legend class="sr-only">{{ t().indicator.title }}</legend>
-            <div class="grid gap-4 sm:grid-cols-2">
+            <div *ngIf="profile() === 'simple'" class="grid gap-4 sm:grid-cols-2">
               <button type="button" (click)="selectFirstIndicator()"
                 [attr.aria-pressed]="!!config.indicator"
                 class="p-5 rounded-2xl border-2 text-left bg-white transition-all focus:outline-none focus:ring-4 focus:ring-emerald-500/50"
@@ -846,6 +919,71 @@ import { SIMPLE_MODE_CONFIG } from '../../simple-mode.config';
                   </div>
                 </div>
               </div>
+            </section>
+            <section *ngIf="profile() === 'expert'" class="mt-8 space-y-5" aria-label="Indikatorauswahl">
+              <button type="button" (click)="selectIndicator('')"
+                [attr.aria-pressed]="config.indicator === ''"
+                class="w-full p-5 rounded-2xl border-2 text-left bg-white transition-all focus:outline-none focus:ring-4 focus:ring-emerald-500/50"
+                [class.border-emerald-500]="config.indicator === ''"
+                [class.border-slate-200]="config.indicator !== ''">
+                <span class="font-bold text-lg text-slate-900">{{ t().indicator.none.name }}</span>
+                <p class="text-sm text-slate-600 mt-1">{{ t().indicator.none.description }}</p>
+                <app-tts-icon [text]="t().indicator.none.name + '. ' + t().indicator.none.description"></app-tts-icon>
+              </button>
+              <p *ngIf="isLoadingExpertIndicators()" class="text-center text-slate-600" role="status">
+                Indikatoren und Themen werden geladen …
+              </p>
+              <div *ngIf="expertIndicatorsError()" class="rounded-xl border border-red-200 bg-red-50 p-4 text-red-800" role="alert">
+                <p>{{ expertIndicatorsError() }}</p>
+                <button type="button" (click)="loadExpertIndicators()" class="mt-2 font-bold underline">
+                  Erneut versuchen
+                </button>
+              </div>
+              <p *ngIf="!isLoadingExpertIndicators() && !expertIndicatorsError() && expertIndicators().length === 0"
+                class="text-center text-slate-600">
+                Es wurden keine öffentlichen Indikatoren gefunden.
+              </p>
+              <ng-template #topicTree let-topics>
+                <div *ngFor="let topic of topics" class="rounded-xl border border-slate-200 bg-white overflow-hidden">
+                  <button type="button" (click)="toggleExpertTopic(topic.id)"
+                    class="w-full p-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50 transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-emerald-500"
+                    [attr.aria-expanded]="isExpertTopicExpanded(topic.id)"
+                    [attr.aria-controls]="'expert-topic-' + topic.id">
+                    <span>
+                      <span class="font-bold text-slate-900 block">{{ topic.name }}</span>
+                      <span *ngIf="topic.description" class="text-sm text-slate-600 block mt-1">
+                        {{ topic.description }}
+                      </span>
+                    </span>
+                    <svg class="h-5 w-5 text-slate-500 transition-transform duration-200 shrink-0"
+                      [class.rotate-180]="isExpertTopicExpanded(topic.id)"
+                      fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </button>
+                  <div *ngIf="isExpertTopicExpanded(topic.id)" [id]="'expert-topic-' + topic.id"
+                    class="border-t border-slate-100 p-3 space-y-3">
+                    <button *ngFor="let indicator of topic.items" type="button"
+                      (click)="selectIndicator(indicator.id)"
+                      [attr.aria-pressed]="config.indicator === indicator.id"
+                      class="w-full p-4 rounded-xl border-2 text-left transition-all focus:outline-none focus:ring-4 focus:ring-emerald-500/50"
+                      [class.border-emerald-500]="config.indicator === indicator.id"
+                      [class.bg-emerald-50]="config.indicator === indicator.id"
+                      [class.border-slate-200]="config.indicator !== indicator.id"
+                      [class.bg-white]="config.indicator !== indicator.id">
+                      <span class="font-bold text-slate-900 block">{{ indicator.name }}</span>
+                      <span *ngIf="indicator.description" class="text-sm text-slate-600 block mt-1">
+                        {{ indicator.description }}
+                      </span>
+                      <app-tts-icon [text]="indicator.name + (indicator.description ? '. ' + indicator.description : '')"></app-tts-icon>
+                    </button>
+                    <div *ngIf="topic.subTopics.length" class="ml-2 border-l-2 border-slate-100 pl-3">
+                      <ng-container *ngTemplateOutlet="topicTree; context: { $implicit: topic.subTopics }"></ng-container>
+                    </div>
+                  </div>
+                </div>
+              </ng-template>
+              <ng-container *ngTemplateOutlet="topicTree; context: { $implicit: expertTopics() }"></ng-container>
             </section>
           </fieldset>
 
@@ -957,6 +1095,19 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
   t = computed(() => TEXTS[this.profile()]);
   data = DATA_CONFIG;
   simpleModeConfig = SIMPLE_MODE_CONFIG;
+  expertIndicators = signal<ExpertIndicator[]>([]);
+  expertTopics = signal<ExpertTopic<ExpertIndicator>[]>([]);
+  expertTopicExpanded = signal<Set<string>>(new Set());
+  expertGeoresources = signal<ExpertGeoresource[]>([]);
+  expertGeoresourceTopics = signal<ExpertTopic<ExpertGeoresource>[]>([]);
+  expertGeoresourceTopicExpanded = signal<Set<string>>(new Set());
+  isLoadingExpertIndicators = signal(false);
+  expertIndicatorsError = signal('');
+  private expertIndicatorsLoaded = false;
+  isLoadingExpertGeoresources = signal(false);
+  expertGeoresourcesError = signal('');
+  private expertGeoresourcesLoaded = false;
+  private expertTopicRequest: Promise<ExpertTopicDefinition[]> | null = null;
 
   // Computed availability for area tabs (browser capability + config)
   get locationTabEnabled(): boolean {
@@ -1014,7 +1165,7 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
     mapStyle: string;
     area: string;
     viewMode: string;
-    landmarks: string[];
+    georesources: string[];
     indicator: string;
     symbolStyle: string;
     speechOutput: boolean;
@@ -1024,7 +1175,7 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
     mapStyle: 'color',
     area: DATA_CONFIG.simplePlaces && DATA_CONFIG.simplePlaces[0] ? DATA_CONFIG.simplePlaces[0].name : '', // Start with first simple place
     viewMode: 'twodimensional',
-    landmarks: [] as string[],
+    georesources: [] as string[],
     indicator: '',
     symbolStyle: 'symbols_labels', 
     speechOutput: false,
@@ -1502,36 +1653,36 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
     if (allSelected) {
       // Deselect all in this category
       category.places.forEach(place => {
-        const idx = this.config.landmarks.indexOf(place.id);
-        if (idx > -1) this.config.landmarks.splice(idx, 1);
+        const idx = this.config.georesources.indexOf(place.id);
+        if (idx > -1) this.config.georesources.splice(idx, 1);
       });
-      this.ttsService.speak(this.t().landmarks.categoryDeselectFeedback + " " + category.name);
+      this.ttsService.speak(this.t().georesources.categoryDeselectFeedback + " " + category.name);
     } else {
       // Select all in this category (only those not already selected)
       category.places.forEach(place => {
-        if (!this.config.landmarks.includes(place.id)) {
-          this.config.landmarks.push(place.id);
+        if (!this.config.georesources.includes(place.id)) {
+          this.config.georesources.push(place.id);
         }
       });
-      this.ttsService.speak(this.t().landmarks.categorySelectFeedback + " " + category.name);
+      this.ttsService.speak(this.t().georesources.categorySelectFeedback + " " + category.name);
     }
   }
 
   getSelectedCountInCategory(categoryId: string): number {
     const category = this.simpleModeConfig.placeGroups.find(c => c.id === categoryId);
     if (!category) return 0;
-    return category.places.filter(place => this.config.landmarks.includes(place.id)).length;
+    return category.places.filter(place => this.config.georesources.includes(place.id)).length;
   }
 
   isCategoryFullySelected(categoryId: string): boolean {
     const category = this.simpleModeConfig.placeGroups.find(c => c.id === categoryId);
     if (!category) return false;
-    return category.places.every(place => this.config.landmarks.includes(place.id));
+    return category.places.every(place => this.config.georesources.includes(place.id));
   }
 
   toggleLandmark(id: string) {
-    const index = this.config.landmarks.indexOf(id);
-    let name = this.t().landmarks.items[id] || id;
+    const index = this.config.georesources.indexOf(id);
+    let name = this.t().georesources.items[id] || id;
     let description = '';
 
     if (this.profile() === 'simple') {
@@ -1541,29 +1692,35 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     // In expert mode, the id might be from catalog resources
-    if (this.profile() === 'expert' && !this.t().landmarks.items[id]) {
-       for (const cat of this.data.expertLandmarkResources) {
-         const res = cat.resources.find(r => r.id === id);
-         if (res) {
-           name = res.name;
-           description = res.description || '';
-           break;
-         }
-       }
+    if (this.profile() === 'expert' && !this.t().georesources.items[id]) {
+      const georesource = this.expertGeoresources().find(resource => resource.id === id);
+      if (georesource) {
+        name = georesource.name;
+        description = georesource.description;
+      } else {
+        for (const cat of this.data.expertLandmarkResources) {
+          const res = cat.resources.find(r => r.id === id);
+          if (res) {
+            name = res.name;
+            description = res.description || '';
+            break;
+          }
+        }
+      }
     }
 
     // Wenn es die letzte Auswahl wäre, nicht abwählen (im einfachen Modus)
-    const isLastSelection = this.config.landmarks.length === 1 && index > -1;
+    const isLastSelection = this.config.georesources.length === 1 && index > -1;
     if (isLastSelection && this.profile() === 'simple') {
       this.speakSelectionChange(name + ' bleibt ausgewählt, damit etwas immer aktiv ist', false);
       return;
     }
 
     if (index > -1) {
-      this.config.landmarks.splice(index, 1);
+      this.config.georesources.splice(index, 1);
       this.speakSelectionChange(name, false);
     } else {
-      this.config.landmarks.push(id);
+      this.config.georesources.push(id);
       this.speakSelectionChange(name, true, description);
     }
   }
@@ -1593,12 +1750,278 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
 
-    const selected = this.simpleModeConfig.indicatorGroups
-      .flatMap(group => group.indicators)
-      .find(option => option.id === indicator);
+    const selected = this.getIndicatorById(indicator);
     if (selected) {
       this.speakSelectionChange(selected.name, true, selected.description);
     }
+  }
+
+  private getIndicatorById(indicatorId: string) {
+    if (this.profile() === 'expert') {
+      return this.expertIndicators().find(option => option.id === indicatorId);
+    }
+
+    return this.simpleModeConfig.indicatorGroups
+      .flatMap(group => group.indicators)
+      .find(option => option.id === indicatorId);
+  }
+
+  toggleExpertTopic(topicId: string) {
+    const expandedTopics = new Set(this.expertTopicExpanded());
+    if (expandedTopics.has(topicId)) {
+      expandedTopics.delete(topicId);
+    } else {
+      expandedTopics.add(topicId);
+    }
+    this.expertTopicExpanded.set(expandedTopics);
+  }
+
+  isExpertTopicExpanded(topicId: string): boolean {
+    return this.expertTopicExpanded().has(topicId);
+  }
+
+  toggleExpertGeoresourceTopic(topicId: string) {
+    const expandedTopics = new Set(this.expertGeoresourceTopicExpanded());
+    if (expandedTopics.has(topicId)) {
+      expandedTopics.delete(topicId);
+    } else {
+      expandedTopics.add(topicId);
+    }
+    this.expertGeoresourceTopicExpanded.set(expandedTopics);
+  }
+
+  isExpertGeoresourceTopicExpanded(topicId: string): boolean {
+    return this.expertGeoresourceTopicExpanded().has(topicId);
+  }
+
+  async loadExpertIndicators() {
+    if (this.expertIndicatorsLoaded || this.isLoadingExpertIndicators()) {
+      return;
+    }
+
+    this.isLoadingExpertIndicators.set(true);
+    this.expertIndicatorsError.set('');
+    try {
+      const [indicatorsResponse, topics] = await Promise.all([
+        fetch(PUBLIC_INDICATORS_URL, { headers: { Accept: 'application/json' } }),
+        this.fetchExpertTopicDefinitions(),
+      ]);
+      if (!indicatorsResponse.ok) {
+        throw new Error(`Indikatoren-API antwortet mit HTTP ${indicatorsResponse.status}.`);
+      }
+
+      const indicatorPayload: unknown = await indicatorsResponse.json();
+      const indicators = this.parseExpertIndicators(indicatorPayload);
+      const topicHierarchy = this.buildExpertTopicHierarchy(topics, indicators);
+      this.expertIndicators.set(indicators);
+      this.expertTopics.set(topicHierarchy);
+      this.expertTopicExpanded.set(new Set(this.collectExpertTopicIds(topicHierarchy)));
+      this.expertIndicatorsLoaded = true;
+    } catch (error) {
+      console.error('Öffentliche Indikatoren und Themen konnten nicht geladen werden.', error);
+      this.expertIndicatorsError.set(
+        'Die öffentliche Indikatorenauswahl konnte nicht geladen werden. Bitte versuchen Sie es erneut.',
+      );
+    } finally {
+      this.isLoadingExpertIndicators.set(false);
+    }
+  }
+
+  async loadExpertGeoresources() {
+    if (this.expertGeoresourcesLoaded || this.isLoadingExpertGeoresources()) {
+      return;
+    }
+
+    this.isLoadingExpertGeoresources.set(true);
+    this.expertGeoresourcesError.set('');
+    try {
+      const [georesourcesResponse, topics] = await Promise.all([
+        fetch(PUBLIC_GEORESOURCES_URL, { headers: { Accept: 'application/json' } }),
+        this.fetchExpertTopicDefinitions(),
+      ]);
+      if (!georesourcesResponse.ok) {
+        throw new Error(`Georessourcen-API antwortet mit HTTP ${georesourcesResponse.status}.`);
+      }
+
+      const payload: unknown = await georesourcesResponse.json();
+      const georesources = this.parseExpertGeoresources(payload);
+      const topicHierarchy = this.buildExpertTopicHierarchy(topics, georesources);
+      this.expertGeoresources.set(georesources);
+      this.expertGeoresourceTopics.set(topicHierarchy);
+      this.expertGeoresourceTopicExpanded.set(new Set(this.collectExpertTopicIds(topicHierarchy)));
+      this.expertGeoresourcesLoaded = true;
+    } catch (error) {
+      console.error('Öffentliche Georessourcen und Themen konnten nicht geladen werden.', error);
+      this.expertGeoresourcesError.set(
+        'Die öffentlichen Georessourcen konnten nicht geladen werden. Bitte versuchen Sie es erneut.',
+      );
+    } finally {
+      this.isLoadingExpertGeoresources.set(false);
+    }
+  }
+
+  private fetchExpertTopicDefinitions(): Promise<ExpertTopicDefinition[]> {
+    if (!this.expertTopicRequest) {
+      this.expertTopicRequest = (async () => {
+        const response = await fetch(PUBLIC_TOPICS_URL, {
+          headers: { Accept: 'application/json' },
+        });
+        if (!response.ok) {
+          throw new Error(`Themen-API antwortet mit HTTP ${response.status}.`);
+        }
+        return this.parseExpertTopics(await response.json());
+      })().catch(error => {
+        this.expertTopicRequest = null;
+        throw error;
+      });
+    }
+
+    return this.expertTopicRequest;
+  }
+
+  private parseExpertIndicators(payload: unknown): ExpertIndicator[] {
+    if (!Array.isArray(payload)) {
+      throw new Error('Die Antwort des Indikator-Endpunkts ist keine Liste.');
+    }
+
+    return payload.map((item: unknown) => {
+      if (typeof item !== 'object' || item === null) {
+        throw new Error('Ein Eintrag des Indikator-Endpunkts ist ungültig.');
+      }
+
+      const indicator = item as Record<string, unknown>;
+      if (
+        typeof indicator['indicatorId'] !== 'string' ||
+        typeof indicator['indicatorName'] !== 'string' ||
+        (typeof indicator['topicReference'] !== 'string' && indicator['topicReference'] !== null)
+      ) {
+        throw new Error('Ein Indikator enthält keine gültige ID, keinen Namen oder kein Thema.');
+      }
+
+      const metadata = indicator['metadata'];
+      const metadataDescription =
+        typeof metadata === 'object' && metadata !== null
+          ? (metadata as Record<string, unknown>)['description']
+          : undefined;
+      const description =
+        typeof metadataDescription === 'string'
+          ? metadataDescription
+          : typeof indicator['interpretation'] === 'string'
+            ? indicator['interpretation']
+            : '';
+
+      return {
+        id: indicator['indicatorId'],
+        name: indicator['indicatorName'],
+        description,
+        topicReference: indicator['topicReference'],
+      };
+    });
+  }
+
+  private parseExpertGeoresources(payload: unknown): ExpertGeoresource[] {
+    if (!Array.isArray(payload)) {
+      throw new Error('Die Antwort des Georessourcen-Endpunkts ist keine Liste.');
+    }
+
+    return payload.map((item: unknown) => {
+      if (typeof item !== 'object' || item === null) {
+        throw new Error('Ein Eintrag des Georessourcen-Endpunkts ist ungültig.');
+      }
+
+      const georesource = item as Record<string, unknown>;
+      if (
+        typeof georesource['georesourceId'] !== 'string' ||
+        typeof georesource['datasetName'] !== 'string' ||
+        (typeof georesource['topicReference'] !== 'string' && georesource['topicReference'] !== null)
+      ) {
+        throw new Error('Eine Georessource enthält keine gültige ID, keinen Namen oder kein Thema.');
+      }
+
+      const metadata = georesource['metadata'];
+      const description =
+        typeof metadata === 'object' && metadata !== null &&
+        typeof (metadata as Record<string, unknown>)['description'] === 'string'
+          ? (metadata as Record<string, string>)['description']
+          : '';
+
+      return {
+        id: georesource['georesourceId'],
+        name: georesource['datasetName'],
+        description,
+        topicReference: georesource['topicReference'],
+      };
+    });
+  }
+
+  private parseExpertTopics(payload: unknown): ExpertTopicDefinition[] {
+    if (!Array.isArray(payload)) {
+      throw new Error('Die Antwort des Themen-Endpunkts ist keine Liste.');
+    }
+
+    const parseTopic = (item: unknown): ExpertTopicDefinition => {
+      if (typeof item !== 'object' || item === null) {
+        throw new Error('Ein Eintrag des Themen-Endpunkts ist ungültig.');
+      }
+
+      const topic = item as Record<string, unknown>;
+      if (
+        typeof topic['topicId'] !== 'string' ||
+        typeof topic['topicName'] !== 'string' ||
+        !Array.isArray(topic['subTopics'])
+      ) {
+        throw new Error('Ein Thema enthält keine gültige ID, keinen Namen oder keine Unterthemenliste.');
+      }
+
+      return {
+        id: topic['topicId'],
+        name: topic['topicName'],
+        description: typeof topic['topicDescription'] === 'string' ? topic['topicDescription'] : '',
+        subTopics: topic['subTopics'].map(parseTopic),
+      };
+    };
+
+    return payload.map(parseTopic);
+  }
+
+  private buildExpertTopicHierarchy<TEntry extends ExpertCatalogEntry>(
+    topics: ExpertTopicDefinition[],
+    entries: TEntry[],
+  ): ExpertTopic<TEntry>[] {
+    const knownTopicIds = new Set<string>();
+    const addEntries = (topicList: ExpertTopicDefinition[]): ExpertTopic<TEntry>[] =>
+      topicList.flatMap(topic => {
+        knownTopicIds.add(topic.id);
+        const subTopics = addEntries(topic.subTopics);
+        const topicEntries = entries.filter(entry => entry.topicReference === topic.id);
+        if (topicEntries.length === 0 && subTopics.length === 0) {
+          return [];
+        }
+
+        return [{ ...topic, items: topicEntries, subTopics }];
+      });
+
+    const hierarchy = addEntries(topics);
+    const unassignedEntries = entries.filter(
+      entry => !entry.topicReference || !knownTopicIds.has(entry.topicReference),
+    );
+    if (unassignedEntries.length > 0) {
+      hierarchy.push({
+        id: '__unassigned__',
+        name: 'Ohne Themenzuordnung',
+        description: '',
+        items: unassignedEntries,
+        subTopics: [],
+      });
+    }
+
+    return hierarchy;
+  }
+
+  private collectExpertTopicIds<TEntry extends ExpertCatalogEntry>(
+    topics: ExpertTopic<TEntry>[],
+  ): string[] {
+    return topics.flatMap(topic => [topic.id, ...this.collectExpertTopicIds(topic.subTopics)]);
   }
 
   selectFirstIndicator() {
@@ -1611,6 +2034,11 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
 
   toggleProfile() {
     this.profile.update(p => p === 'simple' ? 'expert' : 'simple');
+    if (this.profile() === 'expert') {
+      void this.loadExpertIndicators();
+      void this.loadExpertGeoresources();
+    }
+
     // Reset area and coordinates based on new profile
     if (this.profile() === 'simple') {
       const defaultPlace = this.data.simplePlaces[0];
@@ -1634,7 +2062,7 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
     this.searchError = '';
     this.detectedLocation = null;
     this.showLocationDetails = false;
-    this.config.landmarks = [];
+    this.config.georesources = [];
   }
 
   nextStep() {
@@ -1684,9 +2112,10 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
   openExternalApp() {
     const base = this.data.externalAppUrl;
     const params = new URLSearchParams();
-    const selectedIndicator = this.simpleModeConfig.indicatorGroups
-      .flatMap(group => group.indicators)
-      .find(indicator => indicator.id === this.config.indicator);
+    const selectedIndicator = this.config.indicator
+      ? this.getIndicatorById(this.config.indicator)
+      : undefined;
+    params.set('share', 'true');
 
     // Location preference: if geolocation is present, include lat/lon + zoom
     if (this.detectedLocation?.coords) {
@@ -1697,7 +2126,6 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // Fallback: include textual area/spu
     if (this.config.area) {
-      params.set('share', 'true');
       params.set('lat', String(this.config.lat));
       params.set('lon', String(this.config.lon));
       params.set('zoom', '18');
@@ -1708,8 +2136,8 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
     if (this.config.mapStyle) params.set('mapStyle', this.config.mapStyle);
     if (this.config.viewMode) params.set('viewMode', this.config.viewMode);
 
-    // Landmarks (comma separated list)
-    if (this.config.landmarks && this.config.landmarks.length) params.set('landmarks', this.config.landmarks.join(','));
+    // georesources (comma separated list)
+    if (this.config.georesources && this.config.georesources.length) params.set('georesources', this.config.georesources.join(','));
 
     // Visual style & audio
     params.set('symbolStyle', this.config.symbolStyle);
@@ -1725,15 +2153,15 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
 
   getPreviewIcon() {
     // Return icon for the example landmark defined in config
-    return (this.data.landmarks as any)[DATA_CONFIG.previewExampleLandmarkId].icon;
+    return (this.data.georesources as any)[DATA_CONFIG.previewExampleLandmarkId].icon;
   }
   getPreviewImage() {
     // Return icon for the example landmark defined in config
-    return (this.data.landmarks as any)[DATA_CONFIG.previewExampleLandmarkId].image;
+    return (this.data.georesources as any)[DATA_CONFIG.previewExampleLandmarkId].image;
   }
 
   getLandmarkData(key: string): any {
-    return (this.data.landmarks as any)[key];
+    return (this.data.georesources as any)[key];
   }
 
   // --- MOBILE OPTIMIZATION: Accordion for landmark categories ---

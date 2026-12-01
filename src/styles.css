@@ -328,7 +328,7 @@ body.default-font    { --font-family-body: Arial, Helvetica, sans-serif; }
   }
 }
 
-/* Responsive Grid for Landmarks and Cards */
+/* Responsive Grid for georesources and Cards */
 @media (max-width: 640px) {
   .landmark-grid {
     grid-template-columns: 1fr !important;

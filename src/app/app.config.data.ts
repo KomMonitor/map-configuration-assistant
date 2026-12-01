@@ -76,7 +76,7 @@ export interface TranslationResource {
     searchNoResults: string;
   };
   viewModes: Record<string, { name: string; description: string; disabled?: boolean; disabledText?: string }>;
-  landmarks: {
+  georesources: {
     title: string;
     instruction: string;
     expertTitle?: string;
@@ -339,7 +339,7 @@ export const DATA_CONFIG = {
     threedimensional: 'assets/viewmode-3d.png'
   },
 
-  landmarks: {
+  georesources: {
     bank: { 
       image: 'assets/metacom/bank2.jpeg', 
       icon: 'M3 21h18M5 21v-8M9 21v-8M13 21v-8M17 21v-8M3 10h18M5 6l7-3 7 3M4 10h16v11H4V10z',
@@ -486,7 +486,7 @@ export const TEXTS: Record<ProfileType, TranslationResource> = {
       'twoandhalfdimensional': { name: 'Von oben mit Gebäuden', description: '', disabled: false },
       'threedimensional': { name: 'Schrägansicht mit Gebäuden', description: '', disabled: true, disabledText: 'Das geht leider gerade nicht.' },
     },
-    landmarks: {
+    georesources: {
       title: 'Wonach suchst du in der Karte?',
       instruction: 'Hier kannst du Orte auswählen, die für dich wichtig sind. Diese werden dann als Symbole auf der Karte angezeigt.',
       expertTitle: '',
@@ -610,7 +610,7 @@ export const TEXTS: Record<ProfileType, TranslationResource> = {
       'twoandhalfdimensional': { name: '2.5D Gebäude', description: 'Extrudierte Gebäudekörper.', disabled: false },
       'threedimensional': { name: '3D Umgebung', description: 'Freie 3D-Navigation.', disabled: true, disabledText: 'Diese Option wird von der Zielanwendung derzeit nicht unterstützt.' },
     },
-    landmarks: {
+    georesources: {
       title: 'Kategorien',
       instruction: 'Wählen Sie thematische POI-Layer aus, die als Orientierungspunkte in der Karte dienen sollen.',
       expertTitle: 'Fachdaten & POIs',
