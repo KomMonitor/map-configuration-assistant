@@ -618,9 +618,23 @@ const PUBLIC_TOPICS_URL =
                   Erneut versuchen
                 </button>
               </div>
+              <label *ngIf="expertGeoresources().length > 0" for="expert-georesource-search"
+                class="block text-sm font-medium text-slate-700">
+                Georessourcen nach Schlagwort suchen
+                <input id="expert-georesource-search" type="search"
+                  [ngModel]="expertGeoresourceSearch()"
+                  (ngModelChange)="setExpertGeoresourceSearch($event)"
+                  [ngModelOptions]="{ standalone: true }"
+                  placeholder="Titel und Beschreibung durchsuchen"
+                  class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              </label>
               <p *ngIf="!isLoadingExpertGeoresources() && !expertGeoresourcesError() && expertGeoresources().length === 0"
                 class="text-center text-slate-600">
                 Es wurden keine öffentlichen Georessourcen gefunden.
+              </p>
+              <p *ngIf="expertGeoresources().length > 0 && expertGeoresourceSearch().trim() && filteredExpertGeoresourceTopics().length === 0"
+                class="text-center text-slate-600" role="status">
+                Keine Georessourcen für dieses Schlagwort gefunden.
               </p>
               <ng-template #georesourceTopicTree let-topics>
                 <div *ngFor="let topic of topics" class="rounded-xl border border-slate-200 bg-white overflow-hidden">
@@ -667,7 +681,7 @@ const PUBLIC_TOPICS_URL =
                   </div>
                 </div>
               </ng-template>
-              <ng-container *ngTemplateOutlet="georesourceTopicTree; context: { $implicit: expertGeoresourceTopics() }"></ng-container>
+              <ng-container *ngTemplateOutlet="georesourceTopicTree; context: { $implicit: filteredExpertGeoresourceTopics() }"></ng-container>
             </div>
           </div>
 
@@ -942,9 +956,23 @@ const PUBLIC_TOPICS_URL =
                   Erneut versuchen
                 </button>
               </div>
+              <label *ngIf="expertIndicators().length > 0" for="expert-indicator-search"
+                class="block text-sm font-medium text-slate-700">
+                Indikatoren nach Schlagwort suchen
+                <input id="expert-indicator-search" type="search"
+                  [ngModel]="expertIndicatorSearch()"
+                  (ngModelChange)="setExpertIndicatorSearch($event)"
+                  [ngModelOptions]="{ standalone: true }"
+                  placeholder="Titel und Beschreibung durchsuchen"
+                  class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              </label>
               <p *ngIf="!isLoadingExpertIndicators() && !expertIndicatorsError() && expertIndicators().length === 0"
                 class="text-center text-slate-600">
                 Es wurden keine öffentlichen Indikatoren gefunden.
+              </p>
+              <p *ngIf="expertIndicators().length > 0 && expertIndicatorSearch().trim() && filteredExpertTopics().length === 0"
+                class="text-center text-slate-600" role="status">
+                Keine Indikatoren für dieses Schlagwort gefunden.
               </p>
               <ng-template #topicTree let-topics>
                 <div *ngFor="let topic of topics" class="rounded-xl border border-slate-200 bg-white overflow-hidden">
@@ -986,7 +1014,7 @@ const PUBLIC_TOPICS_URL =
                   </div>
                 </div>
               </ng-template>
-              <ng-container *ngTemplateOutlet="topicTree; context: { $implicit: expertTopics() }"></ng-container>
+              <ng-container *ngTemplateOutlet="topicTree; context: { $implicit: filteredExpertTopics() }"></ng-container>
             </section>
           </fieldset>
 
@@ -1101,9 +1129,17 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
   expertIndicators = signal<ExpertIndicator[]>([]);
   expertTopics = signal<ExpertTopic<ExpertIndicator>[]>([]);
   expertTopicExpanded = signal<Set<string>>(new Set());
+  expertIndicatorSearch = signal('');
+  filteredExpertTopics = computed(() =>
+    this.filterExpertTopicHierarchy(this.expertTopics(), this.expertIndicatorSearch()),
+  );
   expertGeoresources = signal<ExpertGeoresource[]>([]);
   expertGeoresourceTopics = signal<ExpertTopic<ExpertGeoresource>[]>([]);
   expertGeoresourceTopicExpanded = signal<Set<string>>(new Set());
+  expertGeoresourceSearch = signal('');
+  filteredExpertGeoresourceTopics = computed(() =>
+    this.filterExpertTopicHierarchy(this.expertGeoresourceTopics(), this.expertGeoresourceSearch()),
+  );
   isLoadingExpertIndicators = signal(false);
   expertIndicatorsError = signal('');
   private expertIndicatorsLoaded = false;
@@ -1809,6 +1845,24 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
     return this.expertGeoresourceTopicExpanded().has(topicId);
   }
 
+  setExpertIndicatorSearch(search: string) {
+    this.expertIndicatorSearch.set(search);
+    if (search.trim()) {
+      this.expertTopicExpanded.set(
+        new Set(this.collectExpertTopicIds(this.filteredExpertTopics())),
+      );
+    }
+  }
+
+  setExpertGeoresourceSearch(search: string) {
+    this.expertGeoresourceSearch.set(search);
+    if (search.trim()) {
+      this.expertGeoresourceTopicExpanded.set(
+        new Set(this.collectExpertTopicIds(this.filteredExpertGeoresourceTopics())),
+      );
+    }
+  }
+
   async loadExpertIndicators() {
     if (this.expertIndicatorsLoaded || this.isLoadingExpertIndicators()) {
       return;
@@ -2037,6 +2091,26 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
     topics: ExpertTopic<TEntry>[],
   ): string[] {
     return topics.flatMap(topic => [topic.id, ...this.collectExpertTopicIds(topic.subTopics)]);
+  }
+
+  private filterExpertTopicHierarchy<TEntry extends ExpertCatalogEntry>(
+    topics: ExpertTopic<TEntry>[],
+    search: string,
+  ): ExpertTopic<TEntry>[] {
+    const keywords = search.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+    if (keywords.length === 0) {
+      return topics;
+    }
+
+    return topics.flatMap(topic => {
+      const items = topic.items.filter(entry => {
+        const name = entry.name.toLocaleLowerCase();
+        const description = entry.description.toLocaleLowerCase();
+        return keywords.every(keyword => name.includes(keyword) || description.includes(keyword));
+      });
+      const subTopics = this.filterExpertTopicHierarchy(topic.subTopics, search);
+      return items.length > 0 || subTopics.length > 0 ? [{ ...topic, items, subTopics }] : [];
+    });
   }
 
   selectFirstIndicator() {
