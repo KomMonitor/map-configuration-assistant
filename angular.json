@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "herne-karte": {
+    "map-configuration-assistant": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -66,10 +66,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "herne-karte:build:production"
+              "buildTarget": "map-configuration-assistant:build:production"
             },
             "development": {
-              "buildTarget": "herne-karte:build:development"
+              "buildTarget": "map-configuration-assistant:build:development"
             }
           },
           "defaultConfiguration": "development"
