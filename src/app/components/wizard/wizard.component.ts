@@ -126,11 +126,11 @@ const PUBLIC_TOPICS_URL =
               <!-- Icon or short label on medium screens and up -->
               <span class="hidden sm:inline-flex items-center justify-center shrink-0 transition-all duration-200"
                 [class]="iconSizeClass">
-                <svg *ngIf="data.stepIndicators[i]?.icon" xmlns="http://www.w3.org/2000/svg" class="w-full h-full" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" [attr.d]="data.stepIndicators[i]?.icon" />
+                <svg *ngIf="data.stepIndicators[enabledStepIndex(i)]?.icon" xmlns="http://www.w3.org/2000/svg" class="w-full h-full" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" [attr.d]="data.stepIndicators[enabledStepIndex(i)]?.icon" />
                 </svg>
-                <span *ngIf="!data.stepIndicators[i]?.icon && data.stepIndicators[i]?.shortLabel" class="text-[10px] font-normal sm:text-xs md:text-sm">
-                  {{ data.stepIndicators[i]?.shortLabel }}
+                <span *ngIf="!data.stepIndicators[enabledStepIndex(i)]?.icon && data.stepIndicators[enabledStepIndex(i)]?.shortLabel" class="text-[10px] font-normal sm:text-xs md:text-sm">
+                  {{ data.stepIndicators[enabledStepIndex(i)]?.shortLabel }}
                 </span>
               </span>
             </button>
@@ -147,12 +147,12 @@ const PUBLIC_TOPICS_URL =
             <app-tts-icon [text]="t().ui.stepIndicator + ' ' + (currentStep() + 1) + ' ' + t().ui.stepIndicatorSeparator + ' ' + steps.length"></app-tts-icon>
           </span>
           <h2 class="text-2xl font-bold mb-2 text-slate-900 leading-tight">
-            {{ t().steps[currentStep()].title }}
-            <app-tts-icon [text]="t().steps[currentStep()].title"></app-tts-icon>
+            {{ t().steps[originalStepIndex].title }}
+            <app-tts-icon [text]="t().steps[originalStepIndex].title"></app-tts-icon>
           </h2>
-          <p *ngIf="t().steps[currentStep()].description" class="text-slate-500 text-base md:text-lg max-w-lg mx-auto">
-            {{ t().steps[currentStep()].description }}
-            <app-tts-icon [text]="t().steps[currentStep()].description"></app-tts-icon>
+          <p *ngIf="t().steps[originalStepIndex].description" class="text-slate-500 text-base md:text-lg max-w-lg mx-auto">
+            {{ t().steps[originalStepIndex].description }}
+            <app-tts-icon [text]="t().steps[originalStepIndex].description"></app-tts-icon>
           </p>
         </div>
 
@@ -164,7 +164,7 @@ const PUBLIC_TOPICS_URL =
                [style.transition]="getTransitionStyle()"
                [style.touch-action]="data.swipeConfig.preventScroll ? 'pan-y' : 'auto'">
 
-            <div [ngSwitch]="currentStep()">
+            <div [ngSwitch]="originalStepIndex">
 
             <!-- STEP 0: BEREICH (War Step 2 im Original-Code, aber Case 0 hier) -->
           <div *ngSwitchCase="0" class="max-w-lg mx-auto">
@@ -1186,7 +1186,19 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
     lon: DATA_CONFIG.simplePlaces && DATA_CONFIG.simplePlaces[0] ? DATA_CONFIG.simplePlaces[0].lon : Number.NaN,
   };
 
-  steps = new Array(7);
+  // Hidden original steps remain in TEXTS and their ngSwitch templates below.
+  // This list controls which original steps are currently exposed in the wizard.
+  readonly enabledStepIndexes = [0, 1, 3, 4, 5, 6] as const;
+  steps = new Array(this.enabledStepIndexes.length);
+
+  get originalStepIndex(): number {
+    return this.enabledStepIndexes[this.currentStep()] ?? this.enabledStepIndexes[0];
+  }
+
+  enabledStepIndex(visibleStepIndex: number): number {
+    return this.enabledStepIndexes[visibleStepIndex] ?? visibleStepIndex;
+  }
+
   expertSelectedLevel = 'bezirke';
   viewModeKeys = ['twodimensional', 'twoandhalfdimensional', 'threedimensional'] as const;
 
@@ -1201,7 +1213,7 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // Step info for navigator - computed from steps
   get stepsInfo() {
-    return this.t().steps.map(s => ({ title: s.title }));
+    return this.enabledStepIndexes.map(index => ({ title: this.t().steps[index]?.title ?? '' }));
   }
 
   // Get step indicator sizes from config
@@ -1216,7 +1228,7 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
   // Accessibility label for step navigation buttons
   getStepAriaLabel(stepIndex: number): string {
     const stepNum = stepIndex + 1;
-    const title = this.t().steps[stepIndex]?.title;
+    const title = this.t().steps[this.enabledStepIndex(stepIndex)]?.title;
     if (title) {
       return `${this.t().ui.stepIndicator} ${stepNum}: ${title}`;
     }
@@ -1347,7 +1359,7 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
           this.stepTransitionState.set('idle');
           this.isStepTransitioning.set(false);
           if (this.ttsService.isTtsActive()) {
-            const stepTitle = this.t().steps[this.currentStep()]?.title || '';
+            const stepTitle = this.t().steps[this.originalStepIndex]?.title || '';
             this.ttsService.speak('Schritt ' + (stepIndex + 1) + ': ' + stepTitle);
           }
 
@@ -1385,7 +1397,7 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // Beim ersten Laden den aktuellen Schritt vorlesen, wenn TTS aktiv ist
     if (this.ttsService.isTtsActive()) {
-      const currentTitle = this.t().steps[this.currentStep()].title;
+      const currentTitle = this.t().steps[this.originalStepIndex].title;
       this.ttsService.speak(currentTitle);
     }
   }
@@ -2358,7 +2370,7 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
 
         // TTS feedback
         if (this.ttsService.isTtsActive()) {
-          const title = this.t().steps[this.currentStep()]?.title || '';
+          const title = this.t().steps[this.originalStepIndex]?.title || '';
           const label = direction === 'next' ? this.t().ui.nextStepLabel : this.t().ui.prevStepLabel;
           this.ttsService.speak(label + ' ' + title);
         }
