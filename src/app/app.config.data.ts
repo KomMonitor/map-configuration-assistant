@@ -218,8 +218,8 @@ export const DATA_CONFIG = {
   // When deactivated, the tab remains visible but its content window shows
   // a configurable unavailable message instead of the feature UI
   areaOptions: {
-    location: { enabled: false },  // device position (geolocation)
-    search: { enabled: false },    // address search (Nominatim)
+    location: { enabled: true },   // device position (geolocation)
+    search: { enabled: true },     // address search (Nominatim)
   },
 
   previewExampleLandmarkId: 'kirche',
