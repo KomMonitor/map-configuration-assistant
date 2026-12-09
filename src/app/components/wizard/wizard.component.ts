@@ -1401,7 +1401,7 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
 
           // Confetti on final step
           const isFinalStep = stepIndex === this.steps.length - 1;
-          if (isFinalStep && this.data.celebrateAnimation) {
+          if (isFinalStep && this.profile() === 'simple' && this.data.celebrateAnimation) {
             this.showConfetti();
           }
         }, halfDuration);
@@ -2168,6 +2168,10 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   showConfetti() {
+    if (this.profile() === 'expert') {
+      return;
+    }
+
     // Einfache CSS-basierte Konfetti-Animation
     const colors = ['#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6'];
     const container = document.body;
@@ -2451,7 +2455,7 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
 
         // Confetti on final step
         const isFinalStep = this.currentStep() === this.steps.length - 1;
-        if (isFinalStep && this.data.celebrateAnimation) {
+        if (isFinalStep && this.profile() === 'simple' && this.data.celebrateAnimation) {
           this.showConfetti();
         }
       }, halfDuration);
