@@ -12,7 +12,7 @@ import { TEXTS, ProfileType, DATA_CONFIG } from '../../app.config.data';
   template: `
     <div class="consent-container">
       <div class="card">
-        <h1>Willkommen beim Map Konfigurations Assistenten</h1>
+        <h1>Willkommen beim Karten-Assistenten</h1>
         <p class="instruction">
           Möchten Sie, dass Ihnen die Texte in dieser App vorgelesen werden?
         </p>
