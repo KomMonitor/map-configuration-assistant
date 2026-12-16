@@ -1,0 +1,177 @@
+
+    <div class="consent-container">
+      <div class="card">
+        <h1>Willkommen beim Karten-Assistenten</h1>
+        <p class="instruction">
+          Möchten Sie, dass Ihnen die Texte in dieser App vorgelesen werden?
+        </p>
+        
+        <div class="options" *ngIf="!showStartButton">
+          <button (click)="enableTts()" class="btn btn-primary" aria-label="Ja, Vorlesefunktion einschalten">
+            <span class="icon">🔊</span>
+            <span class="text">Ja, bitte vorlesen</span>
+          </button>
+
+          <button (click)="disableTts()" class="btn btn-secondary" aria-label="Nein, ohne Vorlesefunktion fortfahren">
+            <span class="icon">🔇</span>
+            <span class="text">Nein, danke</span>
+          </button>
+        </div>
+
+        <!-- TTS Status Indicator (visible after clicking "Nein, danke") -->
+        <div *ngIf="ttsChoiceMade && !ttsService.isTtsActive()" class="tts-status-indicator" style="margin-top: 20px; padding: 15px; background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px;">
+          <span class="switch-title" style="color: #dc2626;">🔇 Vorlesefunktion ist deaktiviert</span>
+        </div>
+
+        <div *ngIf="showStartButton" class="settings-active animate-fade-in">
+          <button (click)="resetTts()" class="status-badge-btn" title="Vorlesefunktion wieder ausschalten">
+             <span class="icon">✅</span>
+             <span class="text">{{ t().ui.ttsEnabledFeedback }}</span>
+             <span class="change-label">{{ t().ui.changeLabel }}</span>
+          </button>
+
+          <div class="confirm-selection-toggle">
+            <label class="switch-container">
+              <div class="switch-text">
+                <span class="switch-title">{{ t().ui.confirmSelectionLabel }}</span>
+                <p class="switch-desc">{{ t().ui.confirmSelectionDesc }}</p>
+              </div>
+              <div class="switch-action">
+                <button (click)="toggleConfirmSelection()" class="relative inline-flex h-10 w-16 items-center rounded-full transition-colors focus:outline-none" [style.background-color]="ttsService.isConfirmSelectionActive() ? '#10b981' : '#cbd5e1'">
+                  <span class="inline-block h-8 w-8 transform rounded-full bg-white shadow-md transition-transform" [style.transform]="ttsService.isConfirmSelectionActive() ? 'translateX(28px)' : 'translateX(4px)'"></span>
+                </button>
+              </div>
+            </label>
+          </div>
+
+          <!-- Volume and Rate Controls -->
+          <div class="tts-controls-container" *ngIf="getGermanVoices().length > 0">
+            <div class="tts-control">
+              <span class="switch-title">🔊 Lautstärke</span>
+              <div class="tts-preset-buttons">
+                <button (click)="setVolumePresetAndTest('quiet')" [class.active]="isVolumeActive('quiet')" class="tts-preset-btn">
+                  <span class="text-lg mb-1 block">🔈</span>
+                  {{ data.ttsLabels.volume.quiet }}
+                </button>
+                <button (click)="setVolumePresetAndTest('medium')" [class.active]="isVolumeActive('medium')" class="tts-preset-btn">
+                  <span class="text-lg mb-1 block">🔉</span>
+                  {{ data.ttsLabels.volume.medium }}
+                </button>
+                <button (click)="setVolumePresetAndTest('loud')" [class.active]="isVolumeActive('loud')" class="tts-preset-btn">
+                  <span class="text-lg mb-1 block">🔊</span>
+                  {{ data.ttsLabels.volume.loud }}
+                </button>
+              </div>
+            </div>
+            <div class="tts-control">
+              <span class="switch-title">⚡ Geschwindigkeit</span>
+              <div class="tts-preset-buttons">
+                <button (click)="setRatePresetAndTest('slow')" [class.active]="isRateActive('slow')" class="tts-preset-btn">
+                  <span class="text-lg mb-1 block">🐢</span>
+                  {{ data.ttsLabels.rate.slow }}
+                </button>
+                <button (click)="setRatePresetAndTest('normal')" [class.active]="isRateActive('normal')" class="tts-preset-btn">
+                  <span class="text-lg mb-1 block">⚡</span>
+                  {{ data.ttsLabels.rate.normal }}
+                </button>
+                <button (click)="setRatePresetAndTest('fast')" [class.active]="isRateActive('fast')" class="tts-preset-btn">
+                  <span class="text-lg mb-1 block">🐇</span>
+                  {{ data.ttsLabels.rate.fast }}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="voice-selection-container" *ngIf="getGermanVoices().length > 0">
+            <p class="subtitle">{{ t().ui.companionLabel }}</p>
+            <div class="voice-grid">
+              <button
+                *ngFor="let voice of getGermanVoices()"
+                (click)="selectVoice(voice)"
+                class="voice-tile"
+                [class.active]="getSelectedVoiceName() === voice.name"
+                [attr.aria-label]="t().ui.companionLabel + ' ' + getFriendlyName(voice.name)"
+              >
+                <div class="avatar-container">
+                  <img [src]="getAvatarUrl(voice.name)" [alt]="getFriendlyName(voice.name)" class="avatar-img">
+                </div>
+                <span class="voice-name">{{ getFriendlyName(voice.name) }}</span>
+                <div class="check-icon" *ngIf="getSelectedVoiceName() === voice.name">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Separator -->
+        <hr class="border-slate-200 my-6" />
+
+        <!-- Font Settings (always visible) -->
+        <div class="accessibility-container" style="margin-top: 20px; padding-top: 20px;">
+          <p class="subtitle">{{ data.fontSettings.label }}</p>
+
+          <div class="accessibility-section">
+            <span class="accessibility-label">{{ data.fontSettings.fontFamilyLabel }}</span>
+            <div class="accessibility-options">
+              <div class="font-dropdown-container">
+                <button (click)="toggleFontDropdown()" class="font-dropdown-trigger" [class.open]="fontDropdownOpen()">
+                  <span [ngClass]="getFontPreviewClass()">
+                    <!-- {{ getFontLabel(getFontFamily()) }} - {{ data.fontSettings.sampleText }} -->
+                    {{ data.fontSettings.sampleText }}
+                  </span>
+                  <svg class="dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 9l-7 7-7-7"></path>
+                  </svg>
+                </button>
+                <div class="font-dropdown-menu" *ngIf="fontDropdownOpen()">
+                  <button (click)="selectFontFamily('lexend-deca')" class="font-dropdown-item lexend-deca-preview" [class.active]="getFontFamily() === 'lexend-deca'">
+                    <!-- {{ data.fontSettings.fontFamilyOptions.lexendDeca }} - {{ data.fontSettings.sampleText }} -->
+                    {{ data.fontSettings.sampleText }}
+                  </button>
+                  <button (click)="selectFontFamily('lexend-exa')" class="font-dropdown-item lexend-exa-preview" [class.active]="getFontFamily() === 'lexend-exa'">
+                    <!-- {{ data.fontSettings.fontFamilyOptions.lexendExa }} - {{ data.fontSettings.sampleText }} -->
+                      {{ data.fontSettings.sampleText }}
+                  </button>
+                  <button (click)="selectFontFamily('lexend-giga')" class="font-dropdown-item lexend-giga-preview" [class.active]="getFontFamily() === 'lexend-giga'">
+                    <!-- {{ data.fontSettings.fontFamilyOptions.lexendGiga }} - {{ data.fontSettings.sampleText }} -->
+                    {{ data.fontSettings.sampleText }}
+                  </button>
+                  <button (click)="selectFontFamily('open-dyslexic')" class="font-dropdown-item dyslexic-preview" [class.active]="getFontFamily() === 'open-dyslexic'">
+                    <!-- {{ data.fontSettings.fontFamilyOptions.openDyslexic }} - {{ data.fontSettings.sampleText }} -->
+                    {{ data.fontSettings.sampleText }}  
+                  </button>
+                  <button (click)="selectFontFamily('default')" class="font-dropdown-item default-preview" [class.active]="getFontFamily() === 'default'">
+                    <!-- {{ data.fontSettings.fontFamilyOptions.default }} - {{ data.fontSettings.sampleText }} -->
+                      {{ data.fontSettings.sampleText }}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="accessibility-section">
+            <span class="accessibility-label">{{ data.fontSettings.fontSizeLabel }}</span>
+            <div class="accessibility-options">
+              <button (click)="setFontSize('small')" [class.active]="getFontSize() === 'small'" class="accessibility-btn fs-small">A</button>
+              <button (click)="setFontSize('normal')" [class.active]="getFontSize() === 'normal'" class="accessibility-btn fs-normal">A</button>
+              <button (click)="setFontSize('large')" [class.active]="getFontSize() === 'large'" class="accessibility-btn fs-large">A</button>
+              <button (click)="setFontSize('x-large')" [class.active]="getFontSize() === 'x-large'" class="accessibility-btn fs-x-large">A</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="accessibility-note">
+          Diese Einstellung kannst du später jederzeit ändern.
+        </p>
+
+        <!-- Start App Button (always visible) -->
+        <div class="navigation-action" style="margin-top: 20px;">
+          <button (click)="startApp()" class="btn btn-start-app">
+            {{ t().ui.startAppBtn }}
+          </button>
+        </div>
+      </div>
+    </div>

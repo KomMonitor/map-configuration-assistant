@@ -1,0 +1,19 @@
+
+    <div class="relative w-full h-[35vh] max-h-[300px] md:h-[50vh] md:max-h-[500px] rounded-2xl overflow-hidden border-2 border-slate-200 shadow-lg">
+      <div #mapContainer class="w-full h-full z-10"></div>
+      
+      <!-- Interaction Hint Overlay -->
+      <div *ngIf="showInterationHint" class="absolute inset-0 z-20 bg-black/40 flex items-center justify-center pointer-events-none animate-fade-in">
+        <div class="bg-white/90 p-6 rounded-2xl shadow-xl max-w-[280px] text-center">
+          <div class="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
+             <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A10.003 10.003 0 0012 3c1.268 0 2.39.234 3.401.665M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11V5l2 2m-2-2l-2 2" />
+             </svg>
+          </div>
+          <p class="font-bold text-slate-800 leading-tight">
+            {{ t().ui.mapInstructions }}
+          </p>
+        </div>
+      </div>
+    </div>
