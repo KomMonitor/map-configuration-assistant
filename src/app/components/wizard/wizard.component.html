@@ -361,10 +361,10 @@
                 <button 
                   type="button"
                   (click)="selectMapStyle(map.id)"
-                  [attr.aria-pressed]="config.mapStyle === map.id"
+                  [attr.aria-pressed]="config.baseLayer === map.id"
                   class="relative overflow-hidden rounded-2xl border-2 transition-all duration-200 text-left w-full shadow-sm hover:shadow-md focus:outline-none focus:ring-4 focus:ring-emerald-500/50"
-                  [class.border-emerald-500]="config.mapStyle === map.id"
-                  [class.border-transparent]="config.mapStyle !== map.id"
+                  [class.border-emerald-500]="config.baseLayer === map.id"
+                  [class.border-transparent]="config.baseLayer !== map.id"
                   [ngClass]="{
                      'h-32 md:h-48': profile() === 'expert',
                      'h-40 md:h-64': profile() === 'simple'
@@ -386,7 +386,7 @@
                           {{ t().mapStyles[map.id].description }}
                         </span>
                       </div>
-                      <div *ngIf="config.mapStyle === map.id" class="bg-emerald-500 text-white rounded-full p-1 shadow-lg shrink-0 ml-2">
+                      <div *ngIf="config.baseLayer === map.id" class="bg-emerald-500 text-white rounded-full p-1 shadow-lg shrink-0 ml-2">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" /></svg>
                       </div>
                     </div>

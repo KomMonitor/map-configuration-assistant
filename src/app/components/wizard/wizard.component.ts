@@ -133,7 +133,7 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
   private touchStartTime: number = 0;
 
   config: {
-    mapStyle: string;
+    baseLayer: string;
     area: string;
     viewMode: string;
     georesources: string[];
@@ -143,7 +143,7 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
     lat: number;
     lon: number;
   } = {
-    mapStyle: 'color',
+    baseLayer: 'color',
     area: DATA_CONFIG.simplePlaces && DATA_CONFIG.simplePlaces[0] ? DATA_CONFIG.simplePlaces[0].name : '', // Start with first simple place
     viewMode: 'twodimensional',
     georesources: [] as string[],
@@ -488,7 +488,7 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   selectMapStyle(id: string) {
-    this.config.mapStyle = id;
+    this.config.baseLayer = id;
     const style = this.t().mapStyles[id];
     this.speakSelectionChange(style.name, true, style.description);
   }
@@ -1175,7 +1175,8 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     // Map style & view
-    if (this.config.mapStyle) params.set('mapStyle', this.config.mapStyle);
+    const baseLayer = this.data.mapStyles.find(style => style.id === this.config.baseLayer);
+    if (baseLayer) params.set('baseLayer', baseLayer.externalName);
     if (this.config.viewMode) params.set('viewMode', this.config.viewMode);
 
     // georesources (comma separated list)

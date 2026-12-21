@@ -1,6 +1,10 @@
 /* You can add global styles to this file, and also import other style files */
 @import 'leaflet/dist/leaflet.css';
 
+.leaflet-layer.grayscale-basemap {
+  filter: grayscale(100%);
+}
+
 /* Default font family (LexendDeca is set as default in AccessibilityService) */
 :root {
   --font-family-body: 'LexendDeca', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;

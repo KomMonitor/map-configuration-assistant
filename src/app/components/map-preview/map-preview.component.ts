@@ -155,14 +155,15 @@ export class MapPreviewComponent implements OnInit, OnChanges, AfterViewInit, On
       this.map.removeLayer(this.baseLayer);
     }
 
-    const mapStyleId = this.config.mapStyle || 'color';
-    const styleConfig = DATA_CONFIG.mapStyles.find(s => s.id === mapStyleId);
+    const baseLayerId = this.config.baseLayer || 'color';
+    const styleConfig = DATA_CONFIG.mapStyles.find(s => s.id === baseLayerId);
 
     if (styleConfig) {
       const mc = styleConfig.map;
       if (mc.type === 'xyz') {
         this.baseLayer = L.tileLayer(mc.url, {
-          attribution: mc.attribution
+          attribution: mc.attribution,
+          className: styleConfig.grayscale ? 'grayscale-basemap' : undefined,
         }).addTo(this.map);
       } else if (mc.type === 'wms') {
         this.baseLayer = L.tileLayer.wms(mc.url, {

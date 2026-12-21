@@ -262,17 +262,19 @@ export const DATA_CONFIG = {
 
   mapStyles: [
     { 
-      id: 'color', 
+      id: 'color',
+      externalName: 'Open Street Map - Farbe', 
+      grayscale: false,
       image: 'assets/farbkarte.png', 
       ttsText: 'Farbige Hintergrundkarte',
       map: {
-        type: 'wms',
-        url: 'https://sgx.geodatenzentrum.de/wms_basemapde',
-        layers: 'de_basemapde_web_raster_farbe',
+        type: 'xyz',
+        url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+        layers: '',
         format: 'image/png',
         transparent: true,
         version: '1.3.0',
-        attribution: 'Basemap.de'
+        attribution: 'Map data © OpenStreetMap contributors'
       }
       // map: {
       //   type: 'xyz',
@@ -281,17 +283,19 @@ export const DATA_CONFIG = {
       // }
     },
     { 
-      id: 'grey', 
+      id: 'grey',
+      externalName: 'Open Street Map - Graustufen', 
+      grayscale: true,
       image: 'assets/graukarte.png', 
       ttsText: 'Graue Hintergrundkarte',
       map: {
-        type: 'wms',
-        url: 'https://sgx.geodatenzentrum.de/wms_basemapde',
-        layers: 'de_basemapde_web_raster_grau',
+        type: 'xyz',
+        url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+        layers: '',
         format: 'image/png',
         transparent: true,
         version: '1.3.0',
-        attribution: 'Basemap.de'
+        attribution: 'Map data © OpenStreetMap contributors'
       }
       // map: {
       //   type: 'xyz',
@@ -300,12 +304,14 @@ export const DATA_CONFIG = {
       // }
     },
     { 
-      id: 'ortho', 
+      id: 'ortho',
+      externalName: 'NRW Digitale Orthophotos (Luftbilder)', 
+      grayscale: false,
       image: 'assets/luftbildkarte.png', 
       ttsText: 'Luftbild Hintegrundkarte',
       map: {
         type: 'wms',
-        url: 'https://www.wms.nrw.de/geobasis/wms_nw_dop',
+        url: 'https://www.wms.nrw.de/geobasis/wms_nw_dop?',
         layers: 'nw_dop_rgb',
         format: 'image/png',
         transparent: true,
