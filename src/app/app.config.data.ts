@@ -210,8 +210,8 @@ export const DATA_CONFIG = {
       normalUpper: 1.1
     }
   },
-  externalAppUrl: "https://kommonitor.fbg-hsbo.de/dikomall-map-brewer/#!/",
-  // externalAppUrl: "http://localhost:8000/#!/",
+  //externalAppUrl: "https://demo.kommonitor.de.52north.org/v6/ui/",
+ externalAppUrl: "http://localhost:8000/",
   defaultAreaTab: 'selection',
 
   // Area tab enablement — set to false to deactivate a starting-place option
