@@ -1,0 +1,48 @@
+import { SimpleModeConfigService } from './simple-mode-config.service';
+
+describe('SimpleModeConfigService', () => {
+  const service = new SimpleModeConfigService();
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('loads and validates the runtime JSON configuration', async () => {
+    const config = { placeGroups: [], indicatorGroups: [] };
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: vi.fn().mockResolvedValue(config),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(service.load()).resolves.toEqual(config);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0][1]).toMatchObject({ cache: 'no-cache' });
+  });
+
+  it('reports an HTTP error when the runtime JSON cannot be fetched', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 404,
+      }),
+    );
+
+    await expect(service.load()).rejects.toThrow('HTTP 404');
+  });
+
+  it('rejects JSON that does not match the configuration shape', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: vi.fn().mockResolvedValue({ placeGroups: [] }),
+      }),
+    );
+
+    await expect(service.load()).rejects.toThrow('ungültiges Format');
+  });
+});

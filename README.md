@@ -36,6 +36,39 @@ ng build
 
 This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
 
+## Running with Docker
+
+Build and start the production container:
+
+```bash
+docker build -t map-configuration-assistant .
+docker run --rm -p 8080:80 map-configuration-assistant
+```
+
+Then open `http://localhost:8080/`.
+
+To edit the simple-mode options without rebuilding the image, mount the JSON file
+and assets into the container. `docker-compose.yml` mounts
+`public/config/simple-mode.json` and `public/assets`; start it with:
+
+```bash
+docker compose up --build
+```
+
+Edit files in `public/assets` on the host to replace or add images and icons.
+The files are available immediately; reload the page to see changed images.
+Simple-mode image paths in the JSON should be relative to the web root, for
+example `assets/metacom/cafe.png`.
+
+For different host paths, use bind mounts:
+
+```bash
+docker run --rm -p 8080:80 \
+  -v "/path/to/simple-mode.json:/usr/share/nginx/html/config/simple-mode.json:ro" \
+  -v "/path/to/assets:/usr/share/nginx/html/assets:ro" \
+  map-configuration-assistant
+```
+
 ## Running unit tests
 
 To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
@@ -47,11 +80,10 @@ ng test
 ## Simple mode options
 
 The selectable places in step 4 and indicators in step 6 are configured in
-[`src/app/simple-mode.config.ts`](./src/app/simple-mode.config.ts). Each group
-defines its `id`, display name, and icon. Place and indicator entries define
-their ID, name, image path, and accessible image text. Indicators can also
-include a description and additional metadata used when opening the map.
-Add or edit entries there to change the simple-mode selections.
+[`public/config/simple-mode.json`](./public/config/simple-mode.json). Place
+groups define their `id`, display name, and icon. Place and indicator entries
+define their ID, name, image path, and accessible image text. Indicators can
+also include a description and additional metadata used when opening the map.
 
 ## Running end-to-end tests
 

@@ -1,0 +1,8 @@
+services:
+  map-configuration-assistant:
+    build: .
+    ports:
+      - "8080:80"
+    volumes:
+      - ./public/config/simple-mode.json:/usr/share/nginx/html/config/simple-mode.json:ro
+      - ./public/assets:/usr/share/nginx/html/assets:ro
