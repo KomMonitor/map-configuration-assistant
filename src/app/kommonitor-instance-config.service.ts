@@ -1,35 +1,35 @@
 import { Injectable } from '@angular/core';
 import {
-  SimpleModeConfig,
-  SimpleModeIndicator,
-  SimpleModeIndicatorGroup,
-  SimpleModePlace,
-  SimpleModePlaceGroup,
-} from './simple-mode-config.types';
+  KomMonitorInstanceConfig,
+  KomMonitorInstanceIndicator,
+  KomMonitorInstanceIndicatorGroup,
+  KomMonitorInstancePlace,
+  KomMonitorInstancePlaceGroup,
+} from './kommonitor-instance-config.types';
 
 @Injectable({ providedIn: 'root' })
-export class SimpleModeConfigService {
-  async load(): Promise<SimpleModeConfig> {
-    const url = new URL('config/simple-mode.json', document.baseURI);
+export class KomMonitorInstanceConfigService {
+  async load(): Promise<KomMonitorInstanceConfig> {
+    const url = new URL('config/kommonitor-instance-config.json', document.baseURI);
     const response = await fetch(url, {
       cache: 'no-cache',
       headers: { Accept: 'application/json' },
     });
 
     if (!response.ok) {
-      throw new Error(`Laden der Simple-Mode-Konfiguration fehlgeschlagen (HTTP ${response.status}).`);
+      throw new Error(`Laden der KomMonitor-Instanzkonfiguration fehlgeschlagen (HTTP ${response.status}).`);
     }
 
     const config: unknown = await response.json();
-    if (!isSimpleModeConfig(config)) {
-      throw new Error('Die Simple-Mode-Konfiguration hat ein ungültiges Format.');
+    if (!isKomMonitorInstanceConfig(config)) {
+      throw new Error('Die KomMonitor-Instanzkonfiguration hat ein ungültiges Format.');
     }
 
     return config;
   }
 }
 
-function isSimpleModeConfig(value: unknown): value is SimpleModeConfig {
+function isKomMonitorInstanceConfig(value: unknown): value is KomMonitorInstanceConfig {
   return (
     isRecord(value) &&
     Array.isArray(value['placeGroups']) &&
@@ -39,7 +39,7 @@ function isSimpleModeConfig(value: unknown): value is SimpleModeConfig {
   );
 }
 
-function isPlaceGroup(value: unknown): value is SimpleModePlaceGroup {
+function isPlaceGroup(value: unknown): value is KomMonitorInstancePlaceGroup {
   return (
     isRecord(value) &&
     isString(value['id']) &&
@@ -52,7 +52,7 @@ function isPlaceGroup(value: unknown): value is SimpleModePlaceGroup {
   );
 }
 
-function isPlace(value: unknown): value is SimpleModePlace {
+function isPlace(value: unknown): value is KomMonitorInstancePlace {
   return (
     isRecord(value) &&
     isString(value['id']) &&
@@ -63,7 +63,7 @@ function isPlace(value: unknown): value is SimpleModePlace {
   );
 }
 
-function isIndicatorGroup(value: unknown): value is SimpleModeIndicatorGroup {
+function isIndicatorGroup(value: unknown): value is KomMonitorInstanceIndicatorGroup {
   return (
     isRecord(value) &&
     isString(value['id']) &&
@@ -75,7 +75,7 @@ function isIndicatorGroup(value: unknown): value is SimpleModeIndicatorGroup {
   );
 }
 
-function isIndicator(value: unknown): value is SimpleModeIndicator {
+function isIndicator(value: unknown): value is KomMonitorInstanceIndicator {
   return (
     isRecord(value) &&
     isString(value['id']) &&

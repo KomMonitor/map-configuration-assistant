@@ -1,7 +1,7 @@
-import { SimpleModeConfigService } from './simple-mode-config.service';
+import { KomMonitorInstanceConfigService } from './kommonitor-instance-config.service';
 
-describe('SimpleModeConfigService', () => {
-  const service = new SimpleModeConfigService();
+describe('KomMonitorInstanceConfigService', () => {
+  const service = new KomMonitorInstanceConfigService();
 
   afterEach(() => {
     vi.unstubAllGlobals();

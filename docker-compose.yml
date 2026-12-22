@@ -4,5 +4,5 @@ services:
     ports:
       - "8080:80"
     volumes:
-      - ./public/config/simple-mode.json:/usr/share/nginx/html/config/simple-mode.json:ro
+      - ./public/config/kommonitor-instance-config.json:/usr/share/nginx/html/config/kommonitor-instance-config.json:ro
       - ./public/assets:/usr/share/nginx/html/assets:ro

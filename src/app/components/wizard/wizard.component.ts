@@ -9,8 +9,8 @@ import { AccessibilityService } from '../../services/accessibility.service';
 
 // Import der Konfigurationsdaten und Typen
 import { DATA_CONFIG, TEXTS, ProfileType, STEP_INDICATOR_SIZES } from '../../app.config.data';
-import { SimpleModeConfig } from '../../simple-mode-config.types';
-import { SimpleModeConfigService } from '../../simple-mode-config.service';
+import { KomMonitorInstanceConfig } from '../../kommonitor-instance-config.types';
+import { KomMonitorInstanceConfigService } from '../../kommonitor-instance-config.service';
 
 interface ExpertCatalogEntry {
   id: string;
@@ -55,9 +55,9 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
   profile = signal<ProfileType>('simple');
   t = computed(() => TEXTS[this.profile()]);
   data = DATA_CONFIG;
-  simpleModeConfig = signal<SimpleModeConfig>({ placeGroups: [], indicatorGroups: [] });
-  isLoadingSimpleModeConfig = signal(true);
-  simpleModeConfigError = signal('');
+  komMonitorInstanceConfig = signal<KomMonitorInstanceConfig>({ placeGroups: [], indicatorGroups: [] });
+  isLoadingKomMonitorInstanceConfig = signal(true);
+  komMonitorInstanceConfigError = signal('');
   expertIndicators = signal<ExpertIndicator[]>([]);
   expertTopics = signal<ExpertTopic<ExpertIndicator>[]>([]);
   expertTopicExpanded = signal<Set<string>>(new Set());
@@ -241,7 +241,7 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
     private router: Router,
     private route: ActivatedRoute,
     private renderer: Renderer2,
-    private simpleModeConfigService: SimpleModeConfigService
+    private komMonitorInstanceConfigService: KomMonitorInstanceConfigService
   ) {}
 
   // Volume and Rate controls for step 4 with presets
@@ -354,7 +354,7 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnInit() {
-    void this.loadSimpleModeConfig();
+    void this.loadKomMonitorInstanceConfig();
     this.checkGeolocation();
     
     // Aktuellen Schritt aus der URL laden, falls vorhanden (nach Rückkehr von Einstellungen)
@@ -373,18 +373,18 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  async loadSimpleModeConfig() {
-    this.isLoadingSimpleModeConfig.set(true);
-    this.simpleModeConfigError.set('');
+  async loadKomMonitorInstanceConfig() {
+    this.isLoadingKomMonitorInstanceConfig.set(true);
+    this.komMonitorInstanceConfigError.set('');
     try {
-      this.simpleModeConfig.set(await this.simpleModeConfigService.load());
+      this.komMonitorInstanceConfig.set(await this.komMonitorInstanceConfigService.load());
     } catch (error) {
-      console.error('Die Simple-Mode-Konfiguration konnte nicht geladen werden.', error);
-      this.simpleModeConfigError.set(
-        'Die Simple-Mode-Konfiguration konnte nicht geladen werden. Bitte prüfen Sie die JSON-Datei und versuchen Sie es erneut.',
+      console.error('Die KomMonitor-Instanzkonfiguration konnte nicht geladen werden.', error);
+      this.komMonitorInstanceConfigError.set(
+        'Die KomMonitor-Instanzkonfiguration konnte nicht geladen werden. Bitte prüfen Sie die JSON-Datei und versuchen Sie es erneut.',
       );
     } finally {
-      this.isLoadingSimpleModeConfig.set(false);
+      this.isLoadingKomMonitorInstanceConfig.set(false);
     }
   }
 
@@ -658,7 +658,7 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
   // --- LANDMARK CATEGORY LOGIC ---
 
   toggleLandmarkCategory(categoryId: string) {
-    const category = this.simpleModeConfig().placeGroups.find(c => c.id === categoryId);
+    const category = this.komMonitorInstanceConfig().placeGroups.find(c => c.id === categoryId);
     if (!category) return;
 
     const allSelected = this.isCategoryFullySelected(categoryId);
@@ -682,13 +682,13 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   getSelectedCountInCategory(categoryId: string): number {
-    const category = this.simpleModeConfig().placeGroups.find(c => c.id === categoryId);
+    const category = this.komMonitorInstanceConfig().placeGroups.find(c => c.id === categoryId);
     if (!category) return 0;
     return category.places.filter(place => this.config.georesources.includes(place.id)).length;
   }
 
   isCategoryFullySelected(categoryId: string): boolean {
-    const category = this.simpleModeConfig().placeGroups.find(c => c.id === categoryId);
+    const category = this.komMonitorInstanceConfig().placeGroups.find(c => c.id === categoryId);
     if (!category) return false;
     return category.places.every(place => this.config.georesources.includes(place.id));
   }
@@ -699,7 +699,7 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
     let description = '';
 
     if (this.profile() === 'simple') {
-      const place = this.simpleModeConfig().placeGroups.flatMap(group => group.places).find(item => item.id === id);
+      const place = this.komMonitorInstanceConfig().placeGroups.flatMap(group => group.places).find(item => item.id === id);
       name = place?.name || name;
       description = place?.ttsText || '';
     }
@@ -774,7 +774,7 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
       return this.expertIndicators().find(option => option.id === indicatorId);
     }
 
-    return this.simpleModeConfig().indicatorGroups
+    return this.komMonitorInstanceConfig().indicatorGroups
       .flatMap(group => group.indicators)
       .find(option => option.id === indicatorId);
   }
@@ -1076,7 +1076,7 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   selectFirstIndicator() {
-    const firstIndicator = this.simpleModeConfig().indicatorGroups
+    const firstIndicator = this.komMonitorInstanceConfig().indicatorGroups
       .flatMap(group => group.indicators)[0];
     if (firstIndicator) {
       this.selectIndicator(firstIndicator.id);
