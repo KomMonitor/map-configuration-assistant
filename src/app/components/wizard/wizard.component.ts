@@ -59,6 +59,19 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
     placeGroups: [],
     indicatorGroups: [],
     mapStyles: [],
+    simplePlaces: [],
+    visualPreviewPhoto: 'assets/sankt_bonifacius.jpg',
+    externalAppUrl: 'http://localhost:8000/',
+    geocoder: {
+      searchUrl: 'https://geocoder.fbg-hsbo.de/nominatim/search',
+      reverseUrl: 'https://geocoder.fbg-hsbo.de/nominatim/reverse',
+      limit: 5,
+      debounceMs: 600,
+    },
+    areaOptions: {
+      location: { enabled: true },
+      search: { enabled: true },
+    },
   });
   isLoadingKomMonitorInstanceConfig = signal(true);
   komMonitorInstanceConfigError = signal('');
@@ -86,11 +99,11 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // Computed availability for area tabs (browser capability + config)
   get locationTabEnabled(): boolean {
-    return this.geolocationAvailable && this.data.areaOptions.location.enabled;
+    return this.geolocationAvailable && this.komMonitorInstanceConfig().areaOptions.location.enabled;
   }
 
   get searchTabEnabled(): boolean {
-    return this.data.areaOptions.search.enabled;
+    return this.komMonitorInstanceConfig().areaOptions.search.enabled;
   }
 
   // Tab State
@@ -530,7 +543,7 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
         
         // Reverse Geocode
         try {
-          const url = `${DATA_CONFIG.geocoder.reverseUrl}?lat=${coords.latitude}&lon=${coords.longitude}&format=json`;
+          const url = `${this.komMonitorInstanceConfig().geocoder.reverseUrl}?lat=${coords.latitude}&lon=${coords.longitude}&format=json`;
           const res = await fetch(url);
           const data = await res.json();
           address = data.display_name || '';
@@ -583,7 +596,10 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
   // SEARCH LOGIC (Nominatim)
   onSearchInput() {
     if (this.searchTimeout) clearTimeout(this.searchTimeout);
-    this.searchTimeout = setTimeout(() => this.performSearch(), DATA_CONFIG.geocoder.debounceMs);
+    this.searchTimeout = setTimeout(
+      () => this.performSearch(),
+      this.komMonitorInstanceConfig().geocoder.debounceMs,
+    );
   }
 
   async performSearch() {
@@ -596,7 +612,8 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
     this.isSearching = true;
     this.searchError = '';
     try {
-      const url = `${DATA_CONFIG.geocoder.searchUrl}?q=${encodeURIComponent(this.searchTerm)}&format=json&limit=${DATA_CONFIG.geocoder.limit}&addressdetails=1`;
+      const geocoder = this.komMonitorInstanceConfig().geocoder;
+      const url = `${geocoder.searchUrl}?q=${encodeURIComponent(this.searchTerm)}&format=json&limit=${geocoder.limit}&addressdetails=1`;
       const res = await fetch(url);
       if (!res.ok) {
         throw new Error(`HTTP ${res.status}: ${res.statusText}`);
@@ -627,7 +644,7 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
 
   toggleArea(area: string) {
     this.noStartPointSelected = false;
-    const place = this.data.simplePlaces.find(p => p.name === area);
+    const place = this.komMonitorInstanceConfig().simplePlaces.find(p => p.name === area);
     const description = place?.ttsText || '';
 
     // Wenn dieselbe Area bereits ausgewählt ist, nichts ändern (bleibt ausgewählt)
@@ -714,15 +731,6 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
       if (georesource) {
         name = georesource.name;
         description = georesource.description;
-      } else {
-        for (const cat of this.data.expertLandmarkResources) {
-          const res = cat.resources.find(r => r.id === id);
-          if (res) {
-            name = res.name;
-            description = res.description || '';
-            break;
-          }
-        }
       }
     }
 
@@ -1157,7 +1165,7 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // Build a query string from all summary values and open the target application in a new tab
   openExternalApp() {
-    const base = this.data.externalAppUrl;
+    const base = this.komMonitorInstanceConfig().externalAppUrl;
     const params = new URLSearchParams();
     const selectedIndicator = this.config.indicator
       ? this.getIndicatorById(this.config.indicator)
@@ -1201,17 +1209,16 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
     window.open(url, '_blank');
   }
 
-  getPreviewIcon() {
-    // Return icon for the example landmark defined in config
-    return (this.data.georesources as any)[DATA_CONFIG.previewExampleLandmarkId].icon;
-  }
-  getPreviewImage() {
-    // Return icon for the example landmark defined in config
-    return (this.data.georesources as any)[DATA_CONFIG.previewExampleLandmarkId].image;
+  getPreviewPlaceImage(): string {
+    return this.komMonitorInstanceConfig().placeGroups
+      .flatMap(group => group.places)[0]?.imagePath
+      || this.komMonitorInstanceConfig().visualPreviewPhoto;
   }
 
-  getLandmarkData(key: string): any {
-    return (this.data.georesources as any)[key];
+  getPreviewPlaceName(): string {
+    return this.komMonitorInstanceConfig().placeGroups
+      .flatMap(group => group.places)[0]?.name
+      || 'Beispielort';
   }
 
   // --- MOBILE OPTIMIZATION: Accordion for landmark categories ---

@@ -8,7 +8,24 @@ describe('KomMonitorInstanceConfigService', () => {
   });
 
   it('loads and validates the runtime JSON configuration', async () => {
-    const config = { placeGroups: [], indicatorGroups: [], mapStyles: [] };
+    const config = {
+      placeGroups: [],
+      indicatorGroups: [],
+      mapStyles: [],
+      simplePlaces: [],
+      visualPreviewPhoto: 'assets/sankt_bonifacius.jpg',
+      externalAppUrl: 'http://localhost:8000/',
+      geocoder: {
+        searchUrl: 'https://example.test/search',
+        reverseUrl: 'https://example.test/reverse',
+        limit: 5,
+        debounceMs: 600,
+      },
+      areaOptions: {
+        location: { enabled: true },
+        search: { enabled: true },
+      },
+    };
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
       status: 200,
@@ -39,7 +56,7 @@ describe('KomMonitorInstanceConfigService', () => {
       vi.fn().mockResolvedValue({
         ok: true,
         status: 200,
-        json: vi.fn().mockResolvedValue({ placeGroups: [], indicatorGroups: [] }),
+        json: vi.fn().mockResolvedValue({ placeGroups: [], indicatorGroups: [], mapStyles: [] }),
       }),
     );
 

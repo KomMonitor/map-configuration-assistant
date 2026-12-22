@@ -3,10 +3,13 @@ import {
   KomMonitorInstanceConfig,
   KomMonitorInstanceIndicator,
   KomMonitorInstanceIndicatorGroup,
+  KomMonitorInstanceAreaOptions,
+  KomMonitorInstanceGeocoder,
   KomMonitorInstanceMapService,
   KomMonitorInstanceMapStyle,
   KomMonitorInstancePlace,
   KomMonitorInstancePlaceGroup,
+  KomMonitorInstanceSimplePlace,
 } from './kommonitor-instance-config.types';
 
 @Injectable({ providedIn: 'root' })
@@ -39,7 +42,44 @@ function isKomMonitorInstanceConfig(value: unknown): value is KomMonitorInstance
     Array.isArray(value['indicatorGroups']) &&
     value['indicatorGroups'].every(isIndicatorGroup) &&
     Array.isArray(value['mapStyles']) &&
-    value['mapStyles'].every(isMapStyle)
+    value['mapStyles'].every(isMapStyle) &&
+    Array.isArray(value['simplePlaces']) &&
+    value['simplePlaces'].every(isSimplePlace) &&
+    isString(value['visualPreviewPhoto']) &&
+    isString(value['externalAppUrl']) &&
+    isGeocoder(value['geocoder']) &&
+    isAreaOptions(value['areaOptions'])
+  );
+}
+
+function isSimplePlace(value: unknown): value is KomMonitorInstanceSimplePlace {
+  return (
+    isRecord(value) &&
+    isString(value['name']) &&
+    isString(value['image']) &&
+    typeof value['lat'] === 'number' &&
+    typeof value['lon'] === 'number' &&
+    isString(value['ttsText'])
+  );
+}
+
+function isGeocoder(value: unknown): value is KomMonitorInstanceGeocoder {
+  return (
+    isRecord(value) &&
+    isString(value['searchUrl']) &&
+    isString(value['reverseUrl']) &&
+    typeof value['limit'] === 'number' &&
+    typeof value['debounceMs'] === 'number'
+  );
+}
+
+function isAreaOptions(value: unknown): value is KomMonitorInstanceAreaOptions {
+  return (
+    isRecord(value) &&
+    isRecord(value['location']) &&
+    typeof value['location']['enabled'] === 'boolean' &&
+    isRecord(value['search']) &&
+    typeof value['search']['enabled'] === 'boolean'
   );
 }
 

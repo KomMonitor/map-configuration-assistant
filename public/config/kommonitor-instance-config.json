@@ -1,4 +1,32 @@
 {
+  "externalAppUrl": "http://localhost:8000/",
+  "geocoder": {
+    "searchUrl": "https://geocoder.fbg-hsbo.de/nominatim/search",
+    "reverseUrl": "https://geocoder.fbg-hsbo.de/nominatim/reverse",
+    "limit": 5,
+    "debounceMs": 600
+  },
+  "areaOptions": {
+    "location": { "enabled": true },
+    "search": { "enabled": true }
+  },
+  "visualPreviewPhoto": "assets/sankt_bonifacius.jpg",
+  "simplePlaces": [
+    {
+      "name": "KIZ Herne",
+      "image": "assets/KIZ_herne.png",
+      "lat": 51.538957,
+      "lon": 7.221126,
+      "ttsText": "KIZ Herne"
+    },
+    {
+      "name": "Emma the Mu",
+      "image": "assets/emma_the_muh.png",
+      "lat": 51.539047,
+      "lon": 7.222529,
+      "ttsText": "Eisdiele mit dem Namen Emma the Mu"
+    }
+  ],
   "placeGroups": [
     {
       "id": "cat_shopping",

@@ -4,7 +4,7 @@ import * as L from 'leaflet';
 // OSMBuildings is loaded via script tag, we declare it here for TypeScript to recognize it. Make sure to include the OSMBuildings script in your index.html or angular.json scripts array.
 // import {OSMBuildings} from '../../../lib/OSMBuildings-Leaflet.js'; // This is just to satisfy TypeScript, the actual library is loaded globally.
 
-import { DATA_CONFIG, TEXTS, ProfileType } from '../../app.config.data';
+import { TEXTS, ProfileType } from '../../app.config.data';
 import { KomMonitorInstanceConfig } from '../../kommonitor-instance-config.types';
 
 declare var OSMBuildings: any;
@@ -23,6 +23,19 @@ export class MapPreviewComponent implements OnInit, OnChanges, AfterViewInit, On
     placeGroups: [],
     indicatorGroups: [],
     mapStyles: [],
+    simplePlaces: [],
+    visualPreviewPhoto: 'assets/sankt_bonifacius.jpg',
+    externalAppUrl: 'http://localhost:8000/',
+    geocoder: {
+      searchUrl: 'https://geocoder.fbg-hsbo.de/nominatim/search',
+      reverseUrl: 'https://geocoder.fbg-hsbo.de/nominatim/reverse',
+      limit: 5,
+      debounceMs: 600,
+    },
+    areaOptions: {
+      location: { enabled: true },
+      search: { enabled: true },
+    },
   };
   @Input() animationEnabled: boolean = true;
 
@@ -194,7 +207,9 @@ export class MapPreviewComponent implements OnInit, OnChanges, AfterViewInit, On
       this.map.removeLayer(this.marker);
     }
 
-    const place = DATA_CONFIG.simplePlaces.find(p => p.name === this.config.area);
+    const place = this.komMonitorInstanceConfig.simplePlaces.find(
+      candidate => candidate.name === this.config.area,
+    );
     const iconUrl = place ? place.image : null;
     
     let icon: L.DivIcon | L.Icon;

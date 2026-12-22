@@ -54,8 +54,33 @@ export interface KomMonitorInstanceMapStyle {
   map: KomMonitorInstanceMapService;
 }
 
+export interface KomMonitorInstanceSimplePlace {
+  name: string;
+  image: string;
+  lat: number;
+  lon: number;
+  ttsText: string;
+}
+
+export interface KomMonitorInstanceGeocoder {
+  searchUrl: string;
+  reverseUrl: string;
+  limit: number;
+  debounceMs: number;
+}
+
+export interface KomMonitorInstanceAreaOptions {
+  location: { enabled: boolean };
+  search: { enabled: boolean };
+}
+
 export interface KomMonitorInstanceConfig {
   placeGroups: KomMonitorInstancePlaceGroup[];
   indicatorGroups: KomMonitorInstanceIndicatorGroup[];
   mapStyles: KomMonitorInstanceMapStyle[];
+  simplePlaces: KomMonitorInstanceSimplePlace[];
+  visualPreviewPhoto: string;
+  externalAppUrl: string;
+  geocoder: KomMonitorInstanceGeocoder;
+  areaOptions: KomMonitorInstanceAreaOptions;
 }
