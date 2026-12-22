@@ -16,7 +16,7 @@
           </h1>
           <div class="flex items-center gap-2">
             <!-- TTS Settings Toggle -->
-            <div class="relative">
+            <div *ngIf="false" class="relative">
               <button
                 (click)="goToTtsSettings()"
                 class="p-2 rounded-full border transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500"
@@ -739,7 +739,7 @@
               </div>
             </fieldset>
             <hr class="border-slate-200" />
-            <section>
+            <section *ngIf="false">
               <!-- TTS Volume/Rate Controls -->
               <div *ngIf="getGermanVoices().length > 0" class="mb-6">
                 <h4 class="text-sm font-bold text-slate-600 mb-3">Vorlesefunktion Einstellungen</h4>
