@@ -100,6 +100,7 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
   locationError = '';
   detectedLocation: any = null;
   showLocationDetails = false;
+  noStartPointSelected = true;
 
   // Search State
   searchTerm = '';
@@ -144,14 +145,14 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
     lon: number;
   } = {
     baseLayer: 'color',
-    area: DATA_CONFIG.simplePlaces && DATA_CONFIG.simplePlaces[0] ? DATA_CONFIG.simplePlaces[0].name : '', // Start with first simple place
+    area: '',
     viewMode: 'twodimensional',
     georesources: [] as string[],
     indicator: '',
     symbolStyle: 'symbols_labels', 
     speechOutput: false,
-    lat: DATA_CONFIG.simplePlaces && DATA_CONFIG.simplePlaces[0] ? DATA_CONFIG.simplePlaces[0].lat : Number.NaN,
-    lon: DATA_CONFIG.simplePlaces && DATA_CONFIG.simplePlaces[0] ? DATA_CONFIG.simplePlaces[0].lon : Number.NaN,
+    lat: Number.NaN,
+    lon: Number.NaN,
   };
 
   // Hidden original steps remain in TEXTS and their ngSwitch templates below.
@@ -564,6 +565,7 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
 
   useLocation() {
     if (!this.detectedLocation) return;
+    this.noStartPointSelected = false;
     // Set config area to address or generic label + coords
     const label = this.detectedLocation.address 
       ? this.detectedLocation.address 
@@ -613,12 +615,14 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   selectSearchResult(result: any) {
+    this.noStartPointSelected = false;
     this.config.area = result.display_name;
     this.config.lat = result.lat ? parseFloat(result.lat) : Number.NaN;
     this.config.lon = result.lon ? parseFloat(result.lon) : Number.NaN;
   }
 
   toggleArea(area: string) {
+    this.noStartPointSelected = false;
     const place = this.data.simplePlaces.find(p => p.name === area);
     const description = place?.ttsText || '';
 
@@ -638,6 +642,15 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
       this.config.lat = Number.NaN;
       this.config.lon = Number.NaN;
     }
+  }
+
+  clearStartPoint() {
+    this.noStartPointSelected = true;
+    this.config.area = '';
+    this.config.lat = Number.NaN;
+    this.config.lon = Number.NaN;
+    this.detectedLocation = null;
+    this.showLocationDetails = false;
   }
 
   // ------------------------------------------------
@@ -1077,23 +1090,11 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
       void this.loadExpertGeoresources();
     }
 
-    // Reset area and coordinates based on new profile
-    if (this.profile() === 'simple') {
-      const defaultPlace = this.data.simplePlaces[0];
-      if (defaultPlace) {
-        this.config.area = defaultPlace.name;
-        this.config.lat = defaultPlace.lat;
-        this.config.lon = defaultPlace.lon;
-      } else {
-        this.config.area = '';
-        this.config.lat = Number.NaN;
-        this.config.lon = Number.NaN;
-      }
-    } else {
-      this.config.area = '';
-      this.config.lat = Number.NaN;
-      this.config.lon = Number.NaN;
-    }
+    // Switching profiles resets the area to "no starting point".
+    this.noStartPointSelected = true;
+    this.config.area = '';
+    this.config.lat = Number.NaN;
+    this.config.lon = Number.NaN;
     this.activeAreaTab = this.locationTabEnabled ? 'location' : 'selection';
     this.searchTerm = '';
     this.searchResults = [];
@@ -1160,14 +1161,14 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
     params.set('share', 'true');
 
     // Location preference: if geolocation is present, include lat/lon + zoom
-    if (this.detectedLocation?.coords) {
+    if (!this.noStartPointSelected && this.detectedLocation?.coords) {
       params.set('lat', String(this.detectedLocation.coords.latitude));
       params.set('lon', String(this.detectedLocation.coords.longitude));
       params.set('zoom', '18');
     }
 
     // Fallback: include textual area/spu
-    if (this.config.area) {
+    if (!this.noStartPointSelected && this.config.area) {
       params.set('lat', String(this.config.lat));
       params.set('lon', String(this.config.lon));
       params.set('zoom', '18');

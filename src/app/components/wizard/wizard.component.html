@@ -240,6 +240,20 @@
                </h3>
                
                <div *ngIf="profile() === 'simple' || (profile() === 'expert' && expertSelectionTab === 'favorites')" class="grid grid-cols-1 gap-4">
+                  <button (click)="clearStartPoint()" [attr.aria-pressed]="noStartPointSelected"
+                    class="w-full min-h-24 rounded-xl border-2 px-5 py-4 text-left transition-all focus:outline-none focus:ring-4 focus:ring-emerald-500/50"
+                    [class.border-emerald-500]="noStartPointSelected" [class.bg-emerald-50]="noStartPointSelected"
+                    [class.border-slate-300]="!noStartPointSelected" [class.bg-white]="!noStartPointSelected">
+                    <div class="flex items-center justify-between gap-4">
+                      <div>
+                        <span class="block text-lg font-bold text-slate-900">{{ t().areas.noStartPointLabel || 'Kein Startpunkt' }}</span>
+                        <span class="block mt-1 text-sm text-slate-600">{{ t().areas.noStartPointDesc || 'Die Karte startet ohne festen Startpunkt.' }}</span>
+                      </div>
+                      <div *ngIf="noStartPointSelected" class="flex-none bg-emerald-500 text-white rounded-full p-1 animate-scale-in">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" /></svg>
+                      </div>
+                    </div>
+                  </button>
                   <div *ngFor="let place of data.simplePlaces" class="relative group">
                     <button (click)="toggleArea(place.name)" [attr.aria-pressed]="config.area === place.name"
                       class="w-full relative h-40 rounded-xl overflow-hidden border-2 text-left transition-all focus:outline-none focus:ring-4 focus:ring-emerald-500/50"

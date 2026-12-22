@@ -57,6 +57,8 @@ export interface TranslationResource {
     tabLocation: string;
     tabSearch: string;
     tabSelection: string;
+    noStartPointLabel?: string;
+    noStartPointDesc?: string;
     subTabFavorites: string;
     subTabAdmin: string;
     locationBtnStart: string;
@@ -471,6 +473,8 @@ export const TEXTS: Record<ProfileType, TranslationResource> = {
       tabLocation: 'Standort',
       tabSelection: 'Vorgeschlagene Orte',
       tabSearch: 'Suche',
+      noStartPointLabel: 'Automatisch',
+      noStartPointDesc: 'Der Startpunkt richtet sich nach den ausgewählten Daten.',
       subTabFavorites: 'Favoriten',
       subTabAdmin: 'Liste',
       locationBtnStart: 'Standort ermitteln',
@@ -594,6 +598,8 @@ export const TEXTS: Record<ProfileType, TranslationResource> = {
       tabLocation: 'Standort (GPS)',
       tabSelection: 'Vorgeschlagene Orte',
       tabSearch: 'Adresssuche',
+      noStartPointLabel: 'Automatisch',
+      noStartPointDesc: 'Die Karte startet an ihrem voreingestellten Startpunkt. Wenn ein Indikator ausgewählt ist, wird auf diesen gezoomt.',
       subTabFavorites: 'Favoriten / POIs',
       subTabAdmin: 'Verwaltungseinheiten',
       locationBtnStart: 'Standortbestimmung starten',
