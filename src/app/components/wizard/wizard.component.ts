@@ -833,7 +833,7 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
       const topicHierarchy = this.buildExpertTopicHierarchy(topics, indicators);
       this.expertIndicators.set(indicators);
       this.expertTopics.set(topicHierarchy);
-      this.expertTopicExpanded.set(new Set(this.collectExpertTopicIds(topicHierarchy)));
+      this.expertTopicExpanded.set(new Set());
       this.expertIndicatorsLoaded = true;
     } catch (error) {
       console.error('Öffentliche Indikatoren und Themen konnten nicht geladen werden.', error);
