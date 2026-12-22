@@ -84,6 +84,8 @@ The selectable places in step 4 and indicators in step 6 are configured in
 groups define their `id`, display name, and icon. Place and indicator entries
 define their ID, name, image path, and accessible image text. Indicators can
 also include a description and additional metadata used when opening the map.
+The `mapStyles` array defines the available basemaps, including their preview
+image, XYZ or WMS service settings, and external name.
 
 ## Running end-to-end tests
 

@@ -8,7 +8,7 @@ describe('KomMonitorInstanceConfigService', () => {
   });
 
   it('loads and validates the runtime JSON configuration', async () => {
-    const config = { placeGroups: [], indicatorGroups: [] };
+    const config = { placeGroups: [], indicatorGroups: [], mapStyles: [] };
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
       status: 200,
@@ -39,7 +39,7 @@ describe('KomMonitorInstanceConfigService', () => {
       vi.fn().mockResolvedValue({
         ok: true,
         status: 200,
-        json: vi.fn().mockResolvedValue({ placeGroups: [] }),
+        json: vi.fn().mockResolvedValue({ placeGroups: [], indicatorGroups: [] }),
       }),
     );
 

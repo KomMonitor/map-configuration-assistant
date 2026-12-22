@@ -5,6 +5,7 @@ import * as L from 'leaflet';
 // import {OSMBuildings} from '../../../lib/OSMBuildings-Leaflet.js'; // This is just to satisfy TypeScript, the actual library is loaded globally.
 
 import { DATA_CONFIG, TEXTS, ProfileType } from '../../app.config.data';
+import { KomMonitorInstanceConfig } from '../../kommonitor-instance-config.types';
 
 declare var OSMBuildings: any;
 
@@ -18,6 +19,11 @@ declare var OSMBuildings: any;
 export class MapPreviewComponent implements OnInit, OnChanges, AfterViewInit, OnDestroy {
   @Input() profile: ProfileType = 'simple';
   @Input() config: any;
+  @Input() komMonitorInstanceConfig: KomMonitorInstanceConfig = {
+    placeGroups: [],
+    indicatorGroups: [],
+    mapStyles: [],
+  };
   @Input() animationEnabled: boolean = true;
 
   @ViewChild('mapContainer') mapContainer!: ElementRef;
@@ -30,7 +36,6 @@ export class MapPreviewComponent implements OnInit, OnChanges, AfterViewInit, On
   private userInteracted = false;
   
   showInterationHint = false;
-  // animationEnabled = DATA_CONFIG.mapAnimationEnabled; // Removed local state
 
   constructor() {}
 
@@ -48,6 +53,9 @@ export class MapPreviewComponent implements OnInit, OnChanges, AfterViewInit, On
     if (this.map) {
       if (changes['config']) {
         this.updateMap();
+      }
+      if (changes['komMonitorInstanceConfig']) {
+        this.updateBasemap();
       }
       if (changes['animationEnabled']) {
         if (this.animationEnabled) {
@@ -156,7 +164,9 @@ export class MapPreviewComponent implements OnInit, OnChanges, AfterViewInit, On
     }
 
     const baseLayerId = this.config.baseLayer || 'color';
-    const styleConfig = DATA_CONFIG.mapStyles.find(s => s.id === baseLayerId);
+    const styleConfig = this.komMonitorInstanceConfig.mapStyles.find(
+      style => style.id === baseLayerId,
+    );
 
     if (styleConfig) {
       const mc = styleConfig.map;

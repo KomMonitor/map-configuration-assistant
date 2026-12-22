@@ -3,6 +3,8 @@ import {
   KomMonitorInstanceConfig,
   KomMonitorInstanceIndicator,
   KomMonitorInstanceIndicatorGroup,
+  KomMonitorInstanceMapService,
+  KomMonitorInstanceMapStyle,
   KomMonitorInstancePlace,
   KomMonitorInstancePlaceGroup,
 } from './kommonitor-instance-config.types';
@@ -35,7 +37,35 @@ function isKomMonitorInstanceConfig(value: unknown): value is KomMonitorInstance
     Array.isArray(value['placeGroups']) &&
     value['placeGroups'].every(isPlaceGroup) &&
     Array.isArray(value['indicatorGroups']) &&
-    value['indicatorGroups'].every(isIndicatorGroup)
+    value['indicatorGroups'].every(isIndicatorGroup) &&
+    Array.isArray(value['mapStyles']) &&
+    value['mapStyles'].every(isMapStyle)
+  );
+}
+
+function isMapStyle(value: unknown): value is KomMonitorInstanceMapStyle {
+  return (
+    isRecord(value) &&
+    isString(value['id']) &&
+    isString(value['externalName']) &&
+    typeof value['grayscale'] === 'boolean' &&
+    isString(value['image']) &&
+    isString(value['ttsText']) &&
+    isMapService(value['map'])
+  );
+}
+
+function isMapService(value: unknown): value is KomMonitorInstanceMapService {
+  return (
+    isRecord(value) &&
+    (value['type'] === 'xyz' || value['type'] === 'wms') &&
+    isString(value['url']) &&
+    isOptionalString(value['layers']) &&
+    isOptionalString(value['styles']) &&
+    isOptionalString(value['format']) &&
+    (value['transparent'] === undefined || typeof value['transparent'] === 'boolean') &&
+    isOptionalString(value['version']) &&
+    isOptionalString(value['attribution'])
   );
 }
 

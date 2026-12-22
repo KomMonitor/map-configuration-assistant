@@ -3,19 +3,6 @@
 
 export type ProfileType = 'simple' | 'expert';
 
-export type MapType = 'xyz' | 'wms';
-
-export interface MapServiceConfig {
-  type: MapType;
-  url: string;
-  layers?: string; // Für WMS
-  styles?: string; // Für WMS
-  format?: string; // Für WMS
-  transparent?: boolean; // Für WMS
-  version?: string; // Für WMS
-  attribution?: string;
-}
-
 export interface TranslationResource {
   ui: {
     appTitle: string;
@@ -261,67 +248,6 @@ export const DATA_CONFIG = {
     tabSearch: 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z',
     tabList: 'M4 6h16M4 12h16M4 18h16'
   },
-
-  mapStyles: [
-    { 
-      id: 'color',
-      externalName: 'Open Street Map - Farbe', 
-      grayscale: false,
-      image: 'assets/farbkarte.png', 
-      ttsText: 'Farbige Hintergrundkarte',
-      map: {
-        type: 'xyz',
-        url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-        layers: '',
-        format: 'image/png',
-        transparent: true,
-        version: '1.3.0',
-        attribution: 'Map data © OpenStreetMap contributors'
-      }
-      // map: {
-      //   type: 'xyz',
-      //   url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-      //   attribution: '&copy; OpenStreetMap contributors'
-      // }
-    },
-    { 
-      id: 'grey',
-      externalName: 'Open Street Map - Graustufen', 
-      grayscale: true,
-      image: 'assets/graukarte.png', 
-      ttsText: 'Graue Hintergrundkarte',
-      map: {
-        type: 'xyz',
-        url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-        layers: '',
-        format: 'image/png',
-        transparent: true,
-        version: '1.3.0',
-        attribution: 'Map data © OpenStreetMap contributors'
-      }
-      // map: {
-      //   type: 'xyz',
-      //   url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
-      //   attribution: '&copy; OpenStreetMap &copy; CARTO'
-      // }
-    },
-    { 
-      id: 'ortho',
-      externalName: 'NRW Digitale Orthophotos (Luftbilder)', 
-      grayscale: false,
-      image: 'assets/luftbildkarte.png', 
-      ttsText: 'Luftbild Hintegrundkarte',
-      map: {
-        type: 'wms',
-        url: 'https://www.wms.nrw.de/geobasis/wms_nw_dop?',
-        layers: 'nw_dop_rgb',
-        format: 'image/png',
-        transparent: true,
-        version: '1.3.0',
-        attribution: 'Geobasis NRW'
-      }
-    }
-  ],
 
   simplePlaces: [
     { name: 'KIZ Herne', image: 'assets/KIZ_herne.png', lat: 51.538957, lon: 7.221126, ttsText: 'KIZ Herne' },

@@ -55,7 +55,11 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
   profile = signal<ProfileType>('simple');
   t = computed(() => TEXTS[this.profile()]);
   data = DATA_CONFIG;
-  komMonitorInstanceConfig = signal<KomMonitorInstanceConfig>({ placeGroups: [], indicatorGroups: [] });
+  komMonitorInstanceConfig = signal<KomMonitorInstanceConfig>({
+    placeGroups: [],
+    indicatorGroups: [],
+    mapStyles: [],
+  });
   isLoadingKomMonitorInstanceConfig = signal(true);
   komMonitorInstanceConfigError = signal('');
   expertIndicators = signal<ExpertIndicator[]>([]);
@@ -1176,7 +1180,9 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     // Map style & view
-    const baseLayer = this.data.mapStyles.find(style => style.id === this.config.baseLayer);
+    const baseLayer = this.komMonitorInstanceConfig().mapStyles.find(
+      style => style.id === this.config.baseLayer,
+    );
     if (baseLayer) params.set('baseLayer', baseLayer.externalName);
     if (this.config.viewMode) params.set('viewMode', this.config.viewMode);
 

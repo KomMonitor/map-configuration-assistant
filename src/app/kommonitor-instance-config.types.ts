@@ -32,7 +32,30 @@ export interface KomMonitorInstanceIndicatorGroup {
   indicators: KomMonitorInstanceIndicator[];
 }
 
+export type KomMonitorInstanceMapType = 'xyz' | 'wms';
+
+export interface KomMonitorInstanceMapService {
+  type: KomMonitorInstanceMapType;
+  url: string;
+  layers?: string;
+  styles?: string;
+  format?: string;
+  transparent?: boolean;
+  version?: string;
+  attribution?: string;
+}
+
+export interface KomMonitorInstanceMapStyle {
+  id: string;
+  externalName: string;
+  grayscale: boolean;
+  image: string;
+  ttsText: string;
+  map: KomMonitorInstanceMapService;
+}
+
 export interface KomMonitorInstanceConfig {
   placeGroups: KomMonitorInstancePlaceGroup[];
   indicatorGroups: KomMonitorInstanceIndicatorGroup[];
+  mapStyles: KomMonitorInstanceMapStyle[];
 }
