@@ -84,6 +84,10 @@ The selectable places in step 4 and indicators in step 6 are configured in
 groups define their `id`, display name, and icon. Place and indicator entries
 define their ID, name, image path, and accessible image text. Indicators can
 also include a description and additional metadata used when opening the map.
+Image paths may be relative to the web root (for example,
+`assets/metacom/cafe.png`) or absolute image URLs (for example, an `https://`
+URL). Configured images are shown for matching indicators and georesources
+in the simple selection.
 The `mapStyles` array defines the available basemaps, including their preview
 image, XYZ or WMS service settings, and external name.
 

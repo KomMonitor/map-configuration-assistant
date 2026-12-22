@@ -94,7 +94,7 @@
         {
           "id": "215bbe29-31d2-4ef3-b46f-c1ce701a4fde",
           "name": "Jugendhäuser und Beratungsstellen",
-          "imagePath": "assets/metacom/cafe.png",
+          "imagePath": "https://dikomall.github.io/website/assets/logos/version%201_orange.jpg",
           "imageAlt": "Jugendhilfe",
           "ttsText": "Jugendhilfe"
         }
@@ -176,7 +176,7 @@
           "id": "564760f9-a5c0-4b8a-81b3-8e3638f38c0b",
           "name": "Jugendhäuser und Beratungsstellen Essen",
           "description": "Anzahl von Jugendhäusern und Beratungsstellen in Essen",
-          "imagePath": "assets/indicator-soziale-infrastruktur.svg",
+          "imagePath": "https://dikomall.github.io/website/assets/logos/version%201_orange.jpg",
           "imageAlt": "Karte mit markierten sozialen Einrichtungen",
           "metadata": {
             "application": "dikomall"
