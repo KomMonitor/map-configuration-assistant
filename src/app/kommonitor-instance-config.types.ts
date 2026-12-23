@@ -69,6 +69,12 @@ export interface KomMonitorInstanceGeocoder {
   debounceMs: number;
 }
 
+export interface KomMonitorInstanceMapView {
+  lat: number;
+  lon: number;
+  zoom: number;
+}
+
 export interface KomMonitorInstanceAreaOptions {
   location: { enabled: boolean };
   search: { enabled: boolean };
@@ -81,6 +87,7 @@ export interface KomMonitorInstanceConfig {
   simplePlaces: KomMonitorInstanceSimplePlace[];
   visualPreviewPhoto: string;
   externalAppUrl: string;
+  initialMapView: KomMonitorInstanceMapView;
   geocoder: KomMonitorInstanceGeocoder;
   areaOptions: KomMonitorInstanceAreaOptions;
 }

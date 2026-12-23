@@ -10,6 +10,11 @@
     "location": { "enabled": true },
     "search": { "enabled": true }
   },
+  "initialMapView": {
+    "lat": 51.441253910716846, 
+    "lon": 7.016127157199691, 
+    "zoom": 12
+  },
   "visualPreviewPhoto": "assets/sankt_bonifacius.jpg",
   "simplePlaces": [
     {

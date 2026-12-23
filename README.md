@@ -90,6 +90,8 @@ URL). Configured images are shown for matching indicators and georesources
 in the simple selection.
 The `mapStyles` array defines the available basemaps, including their preview
 image, XYZ or WMS service settings, and external name.
+The `initialMapView` object defines the latitude (`lat`), longitude (`lon`),
+and zoom (`zoom`) used when no other place is selected and as the map preview's initial view.
 
 ## Running end-to-end tests
 

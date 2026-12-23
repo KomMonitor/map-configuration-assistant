@@ -26,6 +26,7 @@ export class MapPreviewComponent implements OnInit, OnChanges, AfterViewInit, On
     simplePlaces: [],
     visualPreviewPhoto: 'assets/sankt_bonifacius.jpg',
     externalAppUrl: 'http://localhost:8000/',
+    initialMapView: { lat: 51.538957, lon: 7.221126, zoom: 12 },
     geocoder: {
       searchUrl: 'https://geocoder.fbg-hsbo.de/nominatim/search',
       reverseUrl: 'https://geocoder.fbg-hsbo.de/nominatim/reverse',
@@ -68,7 +69,7 @@ export class MapPreviewComponent implements OnInit, OnChanges, AfterViewInit, On
         this.updateMap();
       }
       if (changes['komMonitorInstanceConfig']) {
-        this.updateBasemap();
+        this.updateMap();
       }
       if (changes['animationEnabled']) {
         if (this.animationEnabled) {
@@ -88,13 +89,15 @@ export class MapPreviewComponent implements OnInit, OnChanges, AfterViewInit, On
   }
 
   private initMap() {
-    const startLat = this.config.lat || 51.538957;
-    const startLon = this.config.lon || 7.221126;
+    const hasSelectedLocation = Number.isFinite(this.config.lat) && Number.isFinite(this.config.lon);
+    const startLat = hasSelectedLocation ? this.config.lat : this.komMonitorInstanceConfig.initialMapView.lat;
+    const startLon = hasSelectedLocation ? this.config.lon : this.komMonitorInstanceConfig.initialMapView.lon;
+    const startZoom = hasSelectedLocation ? 17 : this.komMonitorInstanceConfig.initialMapView.zoom;
     const isMobile = L.Browser.mobile;
 
     this.map = L.map(this.mapContainer.nativeElement, {
       center: [startLat, startLon],
-      zoom: 17,
+      zoom: startZoom,
       scrollWheelZoom: !isMobile,
       dragging: !isMobile,
       zoomDelta: 1,
@@ -136,9 +139,11 @@ export class MapPreviewComponent implements OnInit, OnChanges, AfterViewInit, On
       if (this.map) {
         this.map.invalidateSize();
         // If we are at the target location, make sure it's centered again
-        const lat = this.config.lat || 51.538957;
-        const lon = this.config.lon || 7.221126;
-        this.map.setView([lat, lon], this.map.getZoom());
+        const hasSelectedLocation = Number.isFinite(this.config.lat) && Number.isFinite(this.config.lon);
+        const lat = hasSelectedLocation ? this.config.lat : this.komMonitorInstanceConfig.initialMapView.lat;
+        const lon = hasSelectedLocation ? this.config.lon : this.komMonitorInstanceConfig.initialMapView.lon;
+        const zoom = hasSelectedLocation ? this.map.getZoom() : this.komMonitorInstanceConfig.initialMapView.zoom;
+        this.map.setView([lat, lon], zoom);
       }
     }, 300);
 
@@ -153,10 +158,12 @@ export class MapPreviewComponent implements OnInit, OnChanges, AfterViewInit, On
     if (!this.map) return;
 
     // 1. Update Center & Marker
-    const lat = this.config.lat || 51.538957;
-    const lon = this.config.lon || 7.221126;
+    const hasSelectedLocation = Number.isFinite(this.config.lat) && Number.isFinite(this.config.lon);
+    const lat = hasSelectedLocation ? this.config.lat : this.komMonitorInstanceConfig.initialMapView.lat;
+    const lon = hasSelectedLocation ? this.config.lon : this.komMonitorInstanceConfig.initialMapView.lon;
+    const zoom = hasSelectedLocation ? this.map.getZoom() : this.komMonitorInstanceConfig.initialMapView.zoom;
     
-    this.map.setView([lat, lon], this.map.getZoom());
+    this.map.setView([lat, lon], zoom);
 
     this.updateMarker(lat, lon);
 

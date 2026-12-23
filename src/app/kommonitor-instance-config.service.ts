@@ -5,6 +5,7 @@ import {
   KomMonitorInstanceIndicatorGroup,
   KomMonitorInstanceAreaOptions,
   KomMonitorInstanceGeocoder,
+  KomMonitorInstanceMapView,
   KomMonitorInstanceMapService,
   KomMonitorInstanceMapStyle,
   KomMonitorInstancePlace,
@@ -47,8 +48,21 @@ function isKomMonitorInstanceConfig(value: unknown): value is KomMonitorInstance
     value['simplePlaces'].every(isSimplePlace) &&
     isString(value['visualPreviewPhoto']) &&
     isString(value['externalAppUrl']) &&
+    isMapView(value['initialMapView']) &&
     isGeocoder(value['geocoder']) &&
     isAreaOptions(value['areaOptions'])
+  );
+}
+
+function isMapView(value: unknown): value is KomMonitorInstanceMapView {
+  return (
+    isRecord(value) &&
+    typeof value['lat'] === 'number' &&
+    Number.isFinite(value['lat']) &&
+    typeof value['lon'] === 'number' &&
+    Number.isFinite(value['lon']) &&
+    typeof value['zoom'] === 'number' &&
+    Number.isFinite(value['zoom'])
   );
 }
 

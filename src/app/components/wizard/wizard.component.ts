@@ -62,6 +62,7 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
     simplePlaces: [],
     visualPreviewPhoto: 'assets/sankt_bonifacius.jpg',
     externalAppUrl: 'http://localhost:8000/',
+    initialMapView: { lat: 51.538957, lon: 7.221126, zoom: 12 },
     geocoder: {
       searchUrl: 'https://geocoder.fbg-hsbo.de/nominatim/search',
       reverseUrl: 'https://geocoder.fbg-hsbo.de/nominatim/reverse',
@@ -1172,15 +1173,16 @@ export class WizardComponent implements OnInit, AfterViewInit, OnDestroy {
       : undefined;
     params.set('share', 'true');
 
-    // Location preference: if geolocation is present, include lat/lon + zoom
-    if (!this.noStartPointSelected && this.detectedLocation?.coords) {
+    if (this.noStartPointSelected) {
+      const { lat, lon, zoom } = this.komMonitorInstanceConfig().initialMapView;
+      params.set('lat', String(lat));
+      params.set('lon', String(lon));
+      params.set('zoom', String(zoom));
+    } else if (this.detectedLocation?.coords) {
       params.set('lat', String(this.detectedLocation.coords.latitude));
       params.set('lon', String(this.detectedLocation.coords.longitude));
       params.set('zoom', '18');
-    }
-
-    // Fallback: include textual area/spu
-    if (!this.noStartPointSelected && this.config.area) {
+    } else if (this.config.area) {
       params.set('lat', String(this.config.lat));
       params.set('lon', String(this.config.lon));
       params.set('zoom', '18');
